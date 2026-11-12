@@ -1,0 +1,4 @@
+-r api.txt
+pytest>=8.0
+freezegun>=1.5
+ruff>=0.5

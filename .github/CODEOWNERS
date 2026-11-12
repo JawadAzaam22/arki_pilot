@@ -1,0 +1,10 @@
+
+# /app/models.py            @backend-owner @lead
+# /app/services/explainer.py @backend-owner @lead
+# /app/routers/             @backend-owner
+# /app/services/            @agronomy-owner
+# /data/                    @agronomy-owner
+# /pipeline/                @data-owner
+# /ml/                      @ml-owner
+# /frontend/                @frontend-owner
+# /.github/ /docs/ /Dockerfile /docker-compose.yml  @lead

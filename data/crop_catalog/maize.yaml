@@ -1,0 +1,17 @@
+key: maize
+name_ar: ذرة
+kind: field
+status: draft_needs_agronomist_review
+kc: {ini: 0.30, mid: 1.20, end: 0.60}
+stage_days: {ini: 20, dev: 35, mid: 40, late: 30}
+root_depth_m: {min: 0.25, max: 1.5}
+p: 0.55
+ky: 1.25
+sensitive_stages: [mid]
+heat_threshold_c: 35
+frost_threshold_c: 0
+rainfed_min_mm: 500
+irrigation_required: true
+max_yield_t_ha: 11.0
+planting_months: [4, 5, 7]
+notes: "التزهير الذكري/الأنثوي أشد المراحل حساسية للعطش والحرارة."

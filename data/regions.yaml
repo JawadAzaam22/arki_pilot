@@ -1,0 +1,7 @@
+status: draft_needs_review
+regions:
+  hasakah: {name_ar: الحسكة,  lat: 36.50, lon: 40.75, annual_rain_mm: 300, summer_tmax_c: 40, winter_tmin_c: 0}
+  aleppo:  {name_ar: حلب,     lat: 36.20, lon: 37.16, annual_rain_mm: 350, summer_tmax_c: 37, winter_tmin_c: 0}
+  hama:    {name_ar: حماة,    lat: 35.13, lon: 36.75, annual_rain_mm: 400, summer_tmax_c: 37, winter_tmin_c: 2}
+  suwayda: {name_ar: السويداء, lat: 32.71, lon: 36.57, annual_rain_mm: 350, summer_tmax_c: 34, winter_tmin_c: -1}
+  tartus:  {name_ar: طرطوس,   lat: 34.89, lon: 35.89, annual_rain_mm: 850, summer_tmax_c: 31, winter_tmin_c: 7}

@@ -1,0 +1,17 @@
+key: barley
+name_ar: شعير
+kind: field
+status: draft_needs_agronomist_review
+kc: {ini: 0.30, mid: 1.15, end: 0.25}
+stage_days: {ini: 25, dev: 35, mid: 50, late: 30}
+root_depth_m: {min: 0.25, max: 1.2}
+p: 0.55
+ky: 1.0
+sensitive_stages: [mid]
+heat_threshold_c: 32
+frost_threshold_c: -2
+rainfed_min_mm: 250
+irrigation_required: false
+max_yield_t_ha: 5.0
+planting_months: [11, 12]
+notes: "أكثر تحمّلاً للجفاف من القمح؛ قيمة Ky تقريبية وتحتاج مراجعة."
