@@ -1,0 +1,5 @@
+# Public STAC access and Sentinel-2 raster processing
+pystac-client>=0.8,<1.0
+planetary-computer>=1.0
+rasterio>=1.3.10
+numpy>=1.26

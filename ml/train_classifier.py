@@ -1,3 +1,8 @@
+"""تدريب مصنّف المحاصيل من سلاسل NDVI + تسميات حقيقية (crop_seasons).
+⚠️ لا تُشغّله على البيانات التجريبية لتقييم الدقة — نتائجها بلا معنى (انظر docs/DATA_PLAN.md).
+
+التقييم الصحيح: leave-one-governorate-out (نترك محافظة كاملة خارج التدريب) لقياس التعميم الجغرافي.
+التشغيل:  python -m ml.train_classifier --min-per-class 30 --out ml/crop_clf.joblib"""
 from __future__ import annotations
 
 import argparse
@@ -12,6 +17,7 @@ from app.models import CropSeason, Farm, SatObservation
 
 
 def month_features(obs: list[tuple]) -> dict:
+    """obs: [(date, ndvi)] → متوسط NDVI لكل شهر (12) مع استيفاء الأشهر الناقصة + إحصاءات الذروة."""
     by_m = defaultdict(list)
     for d, v in obs:
         by_m[d.month].append(v)
@@ -30,8 +36,25 @@ def build_dataset() -> pd.DataFrame:
     with SessionLocal() as db:
         for s in db.scalars(select(CropSeason).where(CropSeason.declared_by.in_(["farmer", "verified"]))):
             farm = db.get(Farm, s.farm_id)
-            obs = [(o.obs_date, o.ndvi) for o in db.scalars(select(SatObservation).where(SatObservation.farm_id == s.farm_id))
-                   if o.ndvi is not None]
+            if farm is None:
+                continue
+            observation_query = select(SatObservation).where(
+                SatObservation.farm_id == s.farm_id,
+                SatObservation.source == "sentinel-2-pc",
+            )
+            if s.planting_date is not None:
+                observation_query = observation_query.where(
+                    SatObservation.obs_date >= s.planting_date
+                )
+            if s.harvest_date is not None:
+                observation_query = observation_query.where(
+                    SatObservation.obs_date <= s.harvest_date
+                )
+            obs = [
+                (o.obs_date, o.ndvi)
+                for o in db.scalars(observation_query)
+                if o.ndvi is not None
+            ]
             if len(obs) < 6:
                 continue
             rows.append({"farm_id": s.farm_id, "group": farm.governorate or "unknown", "label": s.crop, **month_features(obs)})

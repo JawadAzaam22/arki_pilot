@@ -1,3 +1,4 @@
+"""تشغيل خط البيانات:  python -m pipeline.run weather|sentinel|all [--farm-id N]"""
 import argparse
 import logging
 
@@ -33,8 +34,8 @@ def main():
                     log.error("weather farm %s failed: %s", f.id, e)
             if a.task in ("sentinel", "all"):
                 try:
-                    from .sentinel_gee import refresh_farm_sat
-                    refresh_farm_sat(db, f)
+                    from .sentinel_pc import refresh_farm_sat
+                    refresh_farm_sat(db, f, days_back=a.days_back)
                 except Exception as e:  # noqa: BLE001
                     failed += 1
                     log.error("sentinel farm %s failed: %s", f.id, e)
