@@ -1,30 +1,33 @@
 import os
+import requests
 
-import httpx
-import streamlit as st
-
-API = os.getenv("API_URL", "http://localhost:8000")
+API_BASE_URL = os.getenv("AGRIPILOT_API_URL", "http://127.0.0.1:8000")
+DEFAULT_TIMEOUT = 4
 
 
-def get(path: str, **params):
+def get(endpoint: str, params: dict | None = None):
     try:
-        r = httpx.get(f"{API}{path}", params=params or None, timeout=60)
-        r.raise_for_status()
-        return r.json()
-    except httpx.HTTPStatusError as e:
-        st.error(f"خطأ من الخادم ({e.response.status_code}): {e.response.text[:200]}")
-    except Exception as e:  # noqa: BLE001
-        st.error(f"تعذّر الاتصال بالخادم ({API}): {e}")
-    return None
+        response = requests.get(
+            f"{API_BASE_URL}{endpoint}",
+            params=params,
+            timeout=DEFAULT_TIMEOUT,
+        )
+        if response.status_code == 200:
+            return response.json()
+        return None
+    except requests.RequestException:
+        return None
 
 
-def post(path: str, json: dict | None = None):
+def post(endpoint: str, payload: dict):
     try:
-        r = httpx.post(f"{API}{path}", json=json or {}, timeout=90)
-        r.raise_for_status()
-        return r.json()
-    except httpx.HTTPStatusError as e:
-        st.error(f"رُفض الطلب ({e.response.status_code}): {e.response.text[:300]}")
-    except Exception as e:  # noqa: BLE001
-        st.error(f"تعذّر الاتصال بالخادم ({API}): {e}")
-    return None
+        response = requests.post(
+            f"{API_BASE_URL}{endpoint}",
+            json=payload,
+            timeout=DEFAULT_TIMEOUT,
+        )
+        if response.status_code in (200, 201):
+            return response.json()
+        return None
+    except requests.RequestException:
+        return None

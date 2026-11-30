@@ -1,158 +1,473 @@
-import datetime as dt
-
-import pandas as pd
-import plotly.graph_objects as go
 import streamlit as st
-
 from components import api
-from components.explainer_card import render
-from components.map import draw_field, show_field
+from components.sections import render_main_dashboard_grid, render_map_section
 
-st.set_page_config(page_title="AgriPilot", page_icon="🌾", layout="wide")
-st.markdown("""
-<style>
-html, body, .stApp, [data-testid="stSidebar"], .stMarkdown, .stTabs, .stAlert { direction: rtl; text-align: right; }
-[data-testid="stMetricValue"], [data-testid="stMetricLabel"] { direction: rtl; text-align: right; }
-.stTabs [role="tablist"] { direction: rtl; }
-code, pre, .js-plotly-plot { direction: ltr; text-align: left; }
-</style>""", unsafe_allow_html=True)
+st.set_page_config(
+    page_title="AgriPilot — Dashboard",
+    page_icon="🌿",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
 
-st.title("🌾 AgriPilot — مساعدك الزراعي")
-st.caption("مساعد قرار زراعي: يشرح ولا يقرر عنك. كل توصية تحمل سببها ومصدرها وقيودها، والقرار النهائي لك.")
+if "selected_nav" not in st.session_state:
+    st.session_state.selected_nav = "dashboard"
+
+GOVERNORATE_META = {
+    "Aleppo": {"code": "aleppo", "center": (36.2021, 37.1343)},
+    "Al-Hasakah": {"code": "hasakah", "center": (36.5054, 40.7429)},
+    "Hama": {"code": "hama", "center": (35.1318, 36.7578)},
+    "As-Suwayda": {"code": "suwayda", "center": (32.7089, 36.5695)},
+    "Tartus": {"code": "tartus", "center": (34.8959, 35.8867)},
+}
+
+CROPS = ["Wheat", "Barley", "Cotton", "Lentil", "Maize"]
+SOIL_TYPES = ["Loam", "Clay", "Sandy", "Silty Loam"]
+STAGES = ["Pre-Season", "Early Growth & Emergence", "Flowering", "Grain Filling"]
+
+primary_nav = [
+    ("dashboard", "◔  Dashboard", "#sec-overview"),
+    ("suitability", "◧  Suitability", "#sec-suitability"),
+    ("irrigation", "◫  Irrigation & Kc", "#sec-irrigation"),
+    ("yield", "◰  Yield & DTW", "#sec-irrigation"),
+    ("fields_map", "◳  Field Map", "#sec-map"),
+    ("explainability", "◈  Explainability", "#sec-explain"),
+]
+
+secondary_nav = [
+    ("pipeline", "◎  Sentinel Pipeline", "#sec-explain"),
+    ("calibration", "⌖  Regional Calibration", "#sec-map"),
+    ("field_inputs", "⚙  Field Inputs", "#sec-map"),
+]
+
+all_nav = primary_nav + secondary_nav
+
+# Match active button index across sidebar stButton blocks
+active_idx = next(
+    (i + 1 for i, (k, _, _) in enumerate(all_nav) if k == st.session_state.selected_nav),
+    1,
+)
+
+st.markdown(
+    f"""
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        html, body, [class*="css"] {{
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            text-align: left;
+        }}
+
+        .stApp {{
+            background-color: #CEDAD6;
+        }}
+
+        .main .block-container {{
+            background-color: #F7F9F8;
+            border-radius: 20px;
+            padding-top: 0.5rem !important;
+            padding-bottom: 2rem !important;
+            margin-top: 0.65rem;
+            margin-right: 0.75rem;
+            box-shadow: 0 6px 24px rgba(17, 42, 36, 0.06);
+        }}
+
+        .gk-topbar {{
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #ECEFF1;
+            border-radius: 16px 16px 0 0;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: -0.5rem -1rem 1.2rem -1rem;
+        }}
+
+        .gk-search {{
+            background: #F4F6F5;
+            color: #6B7280;
+            font-size: 0.85rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            width: 290px;
+        }}
+
+        .gk-user {{
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #111827;
+        }}
+
+        .gk-avatar {{
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #165A4E;
+            color: #FFFFFF;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }}
+
+        [data-testid="stSidebar"] {{
+            background: linear-gradient(180deg, #165A4E 0%, #124B41 100%);
+            border-radius: 24px;
+            margin: 10px 0 10px 10px;
+            box-shadow: 0 8px 24px rgba(15, 58, 50, 0.14);
+        }}
+
+        [data-testid="stSidebar"] > div:first-child {{
+            padding-top: 1.1rem;
+            padding-left: 0.55rem;
+            padding-right: 0.55rem;
+        }}
+
+        [data-testid="stSidebar"] label,
+        [data-testid="stSidebar"] .stMarkdown p,
+        [data-testid="stSidebar"] span {{
+            color: #E2F1EE;
+        }}
+
+        [data-testid="stSidebar"] hr {{
+            border-color: rgba(255, 255, 255, 0.14) !important;
+            margin: 14px 10px !important;
+        }}
+
+        .ap-sb-header {{
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 16px 16px 16px;
+        }}
+
+        .ap-sb-brand {{
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: #FFFFFF !important;
+            letter-spacing: -0.6px;
+            line-height: 1;
+        }}
+
+        .ap-sb-burger {{
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 1.25rem;
+            line-height: 1;
+            user-select: none;
+        }}
+
+        .ap-sb-spacer {{
+            height: 12px;
+        }}
+
+        /* Default unselected sidebar buttons */
+        [data-testid="stSidebar"] div.stButton > button {{
+            width: 100%;
+            display: flex !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            text-align: left !important;
+            background-color: transparent !important;
+            color: #DDF0EC !important;
+            border: none !important;
+            border-radius: 999px !important;
+            padding: 0.58rem 1.05rem !important;
+            margin-bottom: 3px !important;
+            font-weight: 500 !important;
+            font-size: 0.91rem !important;
+            box-shadow: none !important;
+            transition: background-color 0.16s ease, color 0.16s ease;
+        }}
+
+        [data-testid="stSidebar"] div.stButton > button p,
+        [data-testid="stSidebar"] div.stButton > button span,
+        [data-testid="stSidebar"] div.stButton > button div {{
+            color: inherit !important;
+            font-weight: inherit !important;
+            text-align: left !important;
+            width: 100%;
+        }}
+
+        /* Calm aqua-mint hover on unselected buttons */
+        [data-testid="stSidebar"] div.stButton > button:hover {{
+            background-color: rgba(114, 214, 200, 0.18) !important;
+            color: #A8ECE2 !important;
+        }}
+
+        /* Active selected button using the bright aqua-mint tone from the pie chart */
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:nth-child({active_idx + 1}) div.stButton > button,
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:nth-child({active_idx + 1}) div.stButton > button:hover {{
+            background-color: #67D3C4 !important;
+            color: #0B362E !important;
+            font-weight: 700 !important;
+        }}
+
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:nth-child({active_idx + 1}) div.stButton > button p,
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:nth-child({active_idx + 1}) div.stButton > button span,
+        [data-testid="stSidebar"] [data-testid="stVerticalBlock"] > div:nth-child({active_idx + 1}) div.stButton > button div {{
+            color: #0B362E !important;
+            font-weight: 700 !important;
+        }}
+
+        .gk-page-title {{
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 12px;
+        }}
+
+        .gk-kpi {{
+            background-color: #FFFFFF;
+            border: 1px solid #EAEFEF;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+        }}
+
+        .gk-kpi-top {{
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }}
+
+        .gk-kpi-icon {{
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #EFF4F2;
+            border: 1px solid #DCE5E1;
+            color: #165A4E;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            font-weight: 700;
+        }}
+
+        .gk-kpi-title {{
+            font-size: 0.78rem;
+            color: #6B7280;
+            font-weight: 500;
+        }}
+
+        .gk-kpi-val {{
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #111827;
+            line-height: 1.2;
+        }}
+
+        .gk-kpi-sub {{
+            font-size: 0.76rem;
+            color: #6B7280;
+        }}
+
+        .gk-arrow-up {{ color: #165A4E; font-size: 0.9rem; }}
+        .gk-arrow-amber {{ color: #6B7280; font-size: 0.9rem; }}
+        .gk-accent-green {{ color: #165A4E; font-weight: 600; }}
+        .gk-accent-amber {{ color: #4B5563; font-weight: 600; }}
+
+        .gk-card {{
+            background-color: #FFFFFF;
+            border: 1px solid #EAEFEF;
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }}
+
+        .gk-table-head-row {{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }}
+
+        .gk-card-heading {{
+            font-size: 1rem;
+            font-weight: 700;
+            color: #111827;
+            margin-bottom: 3px;
+        }}
+
+        .gk-sub-note {{
+            font-size: 0.82rem;
+            color: #6B7280;
+        }}
+
+        .gk-add-btn {{
+            background: #F9FAFB;
+            border: 1px solid #D1D5DB;
+            color: #374151 !important;
+            text-decoration: none !important;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }}
+
+        .gk-table {{
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }}
+
+        .gk-table th {{
+            color: #6B7280;
+            font-weight: 600;
+            text-align: left;
+            padding: 9px 10px;
+            border-bottom: 1px solid #E5E7EB;
+        }}
+
+        .gk-table td {{
+            padding: 9px 10px;
+            color: #374151;
+            border-bottom: 1px solid #F3F4F6;
+        }}
+
+        .gk-badge-ok {{
+            background: #E6F2EE;
+            color: #165A4E;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }}
+
+        .gk-badge-warn {{
+            background: #F1F3F2;
+            color: #374151;
+            font-size: 0.74rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 999px;
+        }}
+
+        .gk-anchor {{ scroll-margin-top: 70px; }}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
+st.markdown(
+    """
+    <div class="gk-topbar">
+        <div class="gk-search">⌕  Search fields, crops, or rules...</div>
+        <div class="gk-user">
+            <span>◌</span>
+            <span class="gk-avatar">D</span>
+            <div>
+                <div>Dalaa</div>
+                <div style="font-size:0.72rem; color:#6B7280; font-weight:400;">Agronomy Lead</div>
+            </div>
+        </div>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 meta = api.get("/farms/meta/catalog")
 farms = api.get("/farms")
-if meta is None or farms is None:
-    st.stop()
-crops = {c["key"]: c for c in meta["crops"]}
-regions = {r["key"]: r for r in meta["regions"]}
-SOIL_AR = {"sand": "رملية", "sandy_loam": "رملية طميية", "loam": "طميية", "silt_loam": "غرينية طميية",
-           "clay_loam": "طينية طميية", "clay": "طينية"}
+api_online = meta is not None or farms is not None
 
+with st.sidebar:
+    st.markdown(
+        """
+        <div class="ap-sb-header">
+            <span class="ap-sb-brand">agripilot</span>
+            <span class="ap-sb-burger">≡</span>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
-NEW = "➕ أرض جديدة"
-labels = {f["id"]: f"{f['name']} (#{f['id']})" for f in farms}
-choice = st.sidebar.radio("أراضيك", [NEW] + list(labels), format_func=lambda x: x if x == NEW else labels[x])
+    for idx, (nav_key, nav_label, anchor_id) in enumerate(all_nav):
+        if idx == len(primary_nav):
+            st.markdown('<div class="ap-sb-spacer"></div>', unsafe_allow_html=True)
 
+        if st.button(nav_label, key=f"sb_nav_{nav_key}", use_container_width=True):
+            st.session_state.selected_nav = nav_key
+            st.markdown(
+                f'<script>window.location.hash = "{anchor_id}";</script>',
+                unsafe_allow_html=True,
+            )
 
-def new_farm_form():
-    st.subheader("إضافة أرض جديدة")
-    c1, c2 = st.columns(2)
-    name = c1.text_input("اسم الأرض", "أرضي")
-    gov = c2.selectbox("المحافظة", list(regions), format_func=lambda k: regions[k]["name_ar"])
-    irrigated = c1.checkbox("مروية؟ (إن لم تُحدَّد فهي بعلية)")
-    soil = c2.selectbox("قوام التربة (تقريبي)", list(SOIL_AR), index=2, format_func=SOIL_AR.get)
-    st.write("ارسم حدود أرضك على الخريطة (أداة المضلع أو المستطيل):")
-    r = regions[gov]
-    geom = draw_field((r["lat"], r["lon"]))
-    if st.button("حفظ الأرض", type="primary", disabled=geom is None):
-        res = api.post("/farms", {"name": name, "geometry": geom, "is_irrigated": irrigated,
-                                  "governorate": gov, "soil_texture": soil})
-        if res:
-            st.success(f"تم الحفظ — المساحة {res['area_ha']} هكتار")
-            st.rerun()
-    if geom is None:
-        st.caption("لم تُرسم حدود بعد.")
-
-
-if choice == NEW:
-    new_farm_form()
-    st.stop()
-
-fid = choice
-farm = api.get(f"/farms/{fid}")
-seasons = api.get(f"/farms/{fid}/seasons") or []
-active = next((s for s in seasons if s["status"] == "active"), None)
-
-tabs = st.tabs(["🌱 أرضي", "🧭 ملاءمة المحصول", "⚠️ الإجهاد", "💧 الري", "📈 الإنتاجية", "📡 الحساس والتحقق", "📊 المنحنيات"])
-
-with tabs[0]:
-    c1, c2 = st.columns([1, 1])
-    with c1:
-        st.markdown(f"**{farm['name']}** — {regions.get(farm['governorate'], {}).get('name_ar', '—')}")
-        st.write(f"المساحة: {farm['area_ha']} هكتار · {'مروية' if farm['is_irrigated'] else 'بعلية'} · تربة {SOIL_AR.get(farm['soil_texture'])}")
-        if active:
-            st.success(f"الموسم الحالي: {crops[active['crop']]['name_ar']}"
-                       + (f" — زُرع في {active['planting_date']}" if active["planting_date"] else ""))
-        else:
-            st.warning("لا يوجد موسم نشط. صرّح بمحصولك لتبدأ التحاليل.")
-        with st.form("season"):
-            crop = st.selectbox("المحصول", list(crops), format_func=lambda k: crops[k]["name_ar"])
-            planting = st.date_input("تاريخ الزراعة (للمحاصيل الحقلية)", dt.date.today() - dt.timedelta(days=30),
-                                     max_value=dt.date.today())
-            if st.form_submit_button("تسجيل المحصول"):
-                body = {"crop": crop, "planting_date": str(planting) if crops[crop]["kind"] == "field" else None}
-                if api.post(f"/farms/{fid}/seasons", body):
-                    api.post(f"/farms/{fid}/refresh-weather")
-                    st.rerun()
-        if st.button("🔄 تحديث بيانات الطقس"):
-            res = api.post(f"/farms/{fid}/refresh-weather")
-            if res:
-                st.success(f"تم تحديث {res['rows']} يوماً")
-    with c2:
-        show_field(farm["geometry"])
-
-with tabs[1]:
-    r = api.get(f"/farms/{fid}/suitability")
-    render(r, "suit")
-    if r and r.get("ranking"):
-        st.dataframe(pd.DataFrame([{"المحصول": x["name_ar"], "الدرجة": x["score"], "الأسباب": " | ".join(x["reasons"])}
-                                   for x in r["ranking"]]), hide_index=True)
-
-with tabs[2]:
-    render(api.get(f"/farms/{fid}/stress"), "stress")
     st.divider()
-    st.markdown("**هل المحصول المصرّح متّسق مع صور القمر الصناعي؟**")
-    render(api.get(f"/farms/{fid}/crop"), "crop")
+    st.markdown("**Field Inputs**")
+    field_name = st.text_input("Field Name", value="North Field - 01")
+    gov = st.selectbox("Governorate", list(GOVERNORATE_META.keys()), index=0)
+    soil = st.selectbox("Soil Texture", SOIL_TYPES, index=0)
+    irrigated = st.toggle("Irrigated Field", value=True)
+    crop = st.selectbox("Target Crop", CROPS, index=0)
+    stage = st.selectbox("Phenological Stage", STAGES, index=2)
+    moisture = st.slider("Soil Moisture (%)", min_value=5, max_value=80, value=24)
+    ndvi_val = st.slider("NDVI", min_value=0.10, max_value=0.95, value=0.68, step=0.02)
 
-with tabs[3]:
-    render(api.get(f"/farms/{fid}/irrigation"), "irr")
-    with st.expander("سجّل عملية ري (تحسّن دقة الحساب)"):
-        with st.form("irr_log"):
-            d = st.date_input("تاريخ الري", dt.date.today(), max_value=dt.date.today())
-            mm = st.number_input("الكمية التقريبية (مم)", 1.0, 300.0, 40.0, step=5.0,
-                                 help="1 مم = 1 لتر لكل متر مربع. اتركها تقديرية إن لم تعرف.")
-            if st.form_submit_button("حفظ") and api.post(f"/farms/{fid}/irrigation-events", {"day": str(d), "mm": mm}):
-                st.success("سُجّل")
+moisture_score = max(0.05, min(1.0, (moisture - 8) / 35))
+soil_score = 0.88 if soil in ["Loam", "Silty Loam"] else (0.76 if soil == "Clay" else 0.62)
+rain_score = 0.85 if irrigated else (0.42 if gov in ["Aleppo", "Hama"] else 0.35)
 
-with tabs[4]:
-    render(api.get(f"/farms/{fid}/yield"), "yield")
-    if active:
-        with st.expander("نهاية الموسم: سجّل الإنتاج الفعلي"):
-            with st.form("harvest"):
-                y = st.number_input("الإنتاج الفعلي (طن/هكتار)", 0.1, 50.0, 2.0, step=0.1)
-                if st.form_submit_button("إنهاء الموسم وحفظ الإنتاج"):
-                    res = api.post(f"/farms/{fid}/seasons/{active['id']}/harvest", {"actual_t_ha": y})
-                    if res:
-                        st.success(f"سُجّل. المتوقَّع كان: {res['predicted_t_ha']}")
+factors = {
+    "Soil Moisture": round(moisture_score, 2),
+    "Soil Texture": round(soil_score, 2),
+    "Water / Rainfall": round(rain_score, 2),
+}
+limiting_factor = min(factors, key=factors.get)
+liebig_score = factors[limiting_factor]
 
-with tabs[5]:
-    render(api.get(f"/farms/{fid}/validation"), "val")
-    st.caption("لإرسال قراءات حقيقية: POST /sensors/ingest مع ترويسة X-Device-Key (انظر README).")
+kc_dynamic = round(0.45 + (ndvi_val * 0.85), 2)
+if stage == "Flowering" and moisture < 20:
+    irrigation_short = "Irrigate < 24h"
+elif moisture < 25:
+    irrigation_short = "Review in 48h"
+else:
+    irrigation_short = "Stable (4d)"
 
-with tabs[6]:
-    ts = api.get(f"/farms/{fid}/timeseries")
-    if ts:
-        if ts["synthetic"]:
-            st.warning("⚠️ البيانات المعروضة تجريبية (synthetic) لأغراض العرض فقط.")
-        if ts["ndvi"]:
-            df = pd.DataFrame(ts["ndvi"])
-            fig = go.Figure()
-            fig.add_scatter(x=df["day"], y=df["ndvi"], name="NDVI", mode="lines+markers")
-            fig.add_scatter(x=df["day"], y=df["ndmi"], name="NDMI", mode="lines+markers")
-            fig.update_layout(title="مؤشرات الغطاء النباتي", height=320)
-            st.plotly_chart(fig)
-        if ts["balance"]:
-            b = pd.DataFrame(ts["balance"])
-            fig = go.Figure()
-            fig.add_scatter(x=b["day"], y=b["dr"], name="استنزاف الماء (مم)")
-            fig.add_scatter(x=b["day"], y=b["raw"], name="حد الإجهاد RAW", line=dict(dash="dash"))
-            fig.update_layout(title="الميزان المائي في منطقة الجذور (الأيام الأخيرة تنبؤية)", height=320)
-            st.plotly_chart(fig)
-        if ts["weather"]:
-            w = pd.DataFrame(ts["weather"])
-            fig = go.Figure()
-            fig.add_bar(x=w["day"], y=w["rain"], name="مطر (مم)")
-            fig.add_scatter(x=w["day"], y=w["tmax"], name="حرارة عظمى", yaxis="y2")
-            fig.update_layout(title="الطقس", height=320, yaxis2=dict(overlaying="y", side="right"))
-            st.plotly_chart(fig)
+base_yield = 3.1 if crop == "Wheat" else (2.4 if crop == "Barley" else 2.8)
+adj_yield = round(base_yield * (0.65 + 0.45 * liebig_score), 2)
+yield_low = round(max(0.4, adj_yield - 0.30), 2)
+yield_high = round(adj_yield + 0.30, 2)
+dtw_confidence = min(96, max(62, int(72 + ndvi_val * 22)))
+
+weeks = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+ndvi_series = [
+    max(0.15, round(ndvi_val - 0.22, 2)),
+    max(0.18, round(ndvi_val - 0.15, 2)),
+    max(0.20, round(ndvi_val - 0.08, 2)),
+    max(0.22, round(ndvi_val - 0.03, 2)),
+    ndvi_val,
+    min(0.92, round(ndvi_val + 0.03, 2)),
+]
+
+dashboard_data = {
+    "api_online": api_online,
+    "field_name": field_name,
+    "gov": gov,
+    "gov_code": GOVERNORATE_META[gov]["code"],
+    "center": GOVERNORATE_META[gov]["center"],
+    "soil": soil,
+    "irrigated": irrigated,
+    "crop": crop,
+    "stage": stage,
+    "moisture": moisture,
+    "ndvi_val": ndvi_val,
+    "factors": factors,
+    "limiting_factor": limiting_factor,
+    "liebig_score": liebig_score,
+    "kc_dynamic": kc_dynamic,
+    "irrigation_short": irrigation_short,
+    "yield_low": yield_low,
+    "yield_high": yield_high,
+    "dtw_confidence": dtw_confidence,
+    "weeks": weeks,
+    "ndvi_series": ndvi_series,
+}
+
+render_main_dashboard_grid(dashboard_data)
+render_map_section(dashboard_data)

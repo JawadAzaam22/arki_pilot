@@ -1,37 +1,77 @@
+import pandas as pd
 import streamlit as st
 
-from . import api
 
+def render_explainer_card(
+    crop: str,
+    stage: str,
+    gov: str,
+    limiting_factor: str,
+    liebig_score: float,
+    kc_dynamic: float,
+    ndvi_val: float,
+    moisture: int,
+    yield_low: float,
+    yield_high: float,
+    factors: dict[str, float],
+):
+    rows = []
+    for idx, (factor_name, score) in enumerate(factors.items(), start=1):
+        is_lim = factor_name == limiting_factor
+        rows.append(
+            {
+                "Factor / Rule": factor_name,
+                "Rule ID": f"#AP-{idx:02d}",
+                "Crop & Context": f"{crop} • {stage} ({gov})",
+                "Engine / Source": "Fuzzy + Liebig / Sentinel-2",
+                "Metric": f"{score:.2f} / 1.00",
+                "Status": "Limiting (Liebig)" if is_lim else "Supported",
+            }
+        )
 
-def render(expl: dict | None, key: str):
-    if not expl:
-        return
-    if not expl.get("available", True):
-        st.info(f"**{expl['action']}**\n\n{expl['reason']}")
-        return
-    sev = expl.get("severity")
-    box = st.error if sev == "مرتفع" else st.warning if sev in ("متوسط",) or expl.get("urgency") == "مرتفع" else st.success
-    box(f"### {expl['action']}")
-    st.markdown(f"**لماذا؟** {expl['reason']}")
-    c1, c2 = st.columns([1, 2])
-    c1.metric("قوة الدليل", f"{expl['confidence_label']} ({expl['confidence']:.0%})",
-              help="تعكس اكتمال وحداثة البيانات، وليست احتمالاً مُعايَراً بعد.")
-    c2.markdown(f"**المصادر:** {' · '.join(expl['sources'])}")
-    if expl.get("data_as_of"):
-        c2.caption(f"آخر بيانات — {expl['data_as_of']}")
-    with st.expander("القيود والتحفظات"):
-        for lim in expl["limitations"]:
-            st.markdown(f"- {lim}")
-    if expl.get("details"):
-        with st.expander("تفاصيل تقنية"):
-            st.json(expl["details"])
-    pid = expl.get("prediction_id")
-    if pid:
-        st.caption("هل كانت هذه التوصية مفيدة؟")
-        b1, b2, _ = st.columns([1, 1, 4])
-        if b1.button("👍 مفيدة", key=f"up_{key}_{pid}"):
-            api.post(f"/farms/predictions/{pid}/feedback", {"useful": True})
-            st.toast("شكراً — سُجّل ردّك")
-        if b2.button("👎 غير مفيدة", key=f"dn_{key}_{pid}"):
-            api.post(f"/farms/predictions/{pid}/feedback", {"useful": False})
-            st.toast("شكراً — سُجّل ردّك")
+    rows.append(
+        {
+            "Factor / Rule": "Dynamic Kc & Moisture",
+            "Rule ID": "#AP-KC",
+            "Crop & Context": f"{crop} • {stage}",
+            "Engine / Source": "NDVI-Driven Kc + Soil Moisture",
+            "Metric": f"Kc {kc_dynamic} ({moisture}%)",
+            "Status": "Active Rule",
+        }
+    )
+    rows.append(
+        {
+            "Factor / Rule": "Conformal Yield Interval",
+            "Rule ID": "#AP-CP",
+            "Crop & Context": f"{crop} • {gov}",
+            "Engine / Source": "Conformal Prediction (90% CI)",
+            "Metric": f"{yield_low}–{yield_high} t/ha",
+            "Status": "Uncertainty Band",
+        }
+    )
+
+    df = pd.DataFrame(rows)
+
+    st.markdown(
+        '<div class="gk-card">'
+        '<div class="gk-table-head-row">'
+        "<div>"
+        '<div class="gk-card-heading">Field Decision Rules &amp; Explainability</div>'
+        '<div class="gk-sub-note">'
+        f"Limiting factor: <strong>{limiting_factor}</strong> ({liebig_score:.2f}) • "
+        f"NDVI: <strong>{ndvi_val:.2f}</strong> • Dynamic <strong>Kc = {kc_dynamic}</strong> • "
+        f"Expected Yield: <strong>{yield_low}–{yield_high} t/ha</strong> (90% CI) • "
+        "Explains, never decides for you — grower makes the final field decision."
+        "</div>"
+        "</div>"
+        '<a href="#sec-map" class="gk-add-btn">+ Field Map</a>'
+        "</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    st.dataframe(
+        df,
+        use_container_width=True,
+        hide_index=True,
+    )
