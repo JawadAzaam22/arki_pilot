@@ -1,0 +1,55 @@
+{
+  "status": "evaluated",
+  "label_type": "reanalysis_product",
+  "product": "ERA5-Land volumetric soil water (0-100 cm depth-weighted)",
+  "spatial_resolution_km": 9,
+  "n_rows": 20025,
+  "scope_governorates": [
+    "hasakah",
+    "aleppo",
+    "hama",
+    "suwayda",
+    "tartus"
+  ],
+  "governorates": 5,
+  "temporal_alignment": "legacy weather archive timezone=auto joined by calendar date to soil moisture timezone=UTC; not verified as same UTC day",
+  "split_policy": "hold out by target observation year (not predictor date year) to prevent horizon-boundary leakage",
+  "test_years": [
+    2023,
+    2025
+  ],
+  "horizons": {
+    "3": {
+      "status": "candidate_failed_spatial_gate",
+      "n_train": 14530,
+      "n_test": 5480,
+      "test_target_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "mae_persistence": 0.0031,
+      "mae_climatology": 0.0175,
+      "mae_model": 0.0028,
+      "gain_vs_persistence": 0.11,
+      "spatial_holdout_median_mae_ratio": 1.036,
+      "spatial_gate_passed": false
+    },
+    "7": {
+      "status": "candidate_failed_spatial_gate",
+      "n_train": 14510,
+      "n_test": 5480,
+      "test_target_years": [
+        2023,
+        2024,
+        2025
+      ],
+      "mae_persistence": 0.0058,
+      "mae_climatology": 0.0174,
+      "mae_model": 0.0052,
+      "gain_vs_persistence": 0.098,
+      "spatial_holdout_median_mae_ratio": 1.207,
+      "spatial_gate_passed": false
+    }
+  }
+}

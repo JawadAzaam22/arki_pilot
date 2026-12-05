@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1
+FROM python:3.11-slim AS build
+
+ENV PIP_DEFAULT_TIMEOUT=300 \
+    PIP_RETRIES=10
+
+WORKDIR /build
+COPY requirements/api.txt requirements/geo.txt requirements/ml.txt ./
+RUN python -m pip install --no-cache-dir --prefix=/install -r api.txt -r geo.txt -r ml.txt
+
+
+FROM python:3.11-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/install/lib/python3.11/site-packages \
+    PATH=/install/bin:/usr/local/bin:/usr/bin:/bin
+
+COPY --from=build /install /install
+WORKDIR /app
+COPY app/ app/
+COPY ml/ ml/
+COPY pipeline/ pipeline/
+COPY data_hub/ data_hub/
+COPY data/ data/
+COPY migrations/ migrations/
+COPY alembic.ini ./
+
+RUN mkdir -p /app/ml/artifacts /app/data/external /app/data/processed \
+    && chown -R 10003:10003 /app
+
+USER 10003:10003

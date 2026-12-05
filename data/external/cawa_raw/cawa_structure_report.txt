@@ -1,0 +1,37 @@
+﻿CAWa Dataset Inspection
+
+FILES:
+agripilot\data\external\cawa_raw\CAWa_cropType.zip | 4946546 bytes
+agripilot\data\external\cawa_raw\cawa_extracted_file_inventory.csv | 847 bytes
+agripilot\data\external\cawa_raw\figshare_article_metadata.json | 8599 bytes
+agripilot\data\external\cawa_raw\figshare_file_inventory.csv | 50 bytes
+agripilot\data\external\cawa_raw\SOURCE_README.md | 1152 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_polygon-info.csv | 500560 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_samples.dbf | 4934765 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_samples.prj | 143 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_samples.rds | 2602080 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_samples.shp | 1667692 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_samples.shx | 67580 bytes
+agripilot\data\external\cawa_raw\extracted\CAWa_CropType_time-series.csv | 2745849 bytes
+
+CSV DETAILS:
+
+File: cawa_extracted_file_inventory.csv
+Rows: 7
+Columns: 4
+First columns: relative_path, extension, size_bytes, sha256
+
+File: figshare_file_inventory.csv
+Rows: 1
+Columns: 5
+First columns: name, id, size, download_url, md5
+
+File: CAWa_CropType_polygon-info.csv
+Rows: 8435
+Columns: 6
+First columns: x, y, min.cover, max.cover, mean.cover, count
+
+File: CAWa_CropType_time-series.csv
+Rows: 8435
+Columns: 23
+First columns: 1, 17, 33, 49, 65, 81, 97, 113, 129, 145, 161, 177, 193, 209, 225, 241, 257, 273, 289, 305

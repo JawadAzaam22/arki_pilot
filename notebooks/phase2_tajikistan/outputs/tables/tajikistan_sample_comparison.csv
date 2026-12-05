@@ -1,0 +1,2 @@
+country,region,reference_class,random_forest_prediction,dtw_prediction,independent_validation
+Tajikistan,Dushanbe,alfalfa,wheat-other,,False

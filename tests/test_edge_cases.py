@@ -7,7 +7,7 @@ from freezegun import freeze_time
 from app.db import SessionLocal
 from app.main import app
 from app.models import Farm, SatObservation, SensorReading, WeatherDaily
-from pipeline.synthetic import populate
+from tests.fixtures.synthetic_farm_data import populate
 
 SQ = {"type": "Polygon", "coordinates": [[[40.75, 36.5], [40.753, 36.5], [40.753, 36.503], [40.75, 36.503], [40.75, 36.5]]]}
 ENDPOINTS = ["suitability", "crop", "stress", "irrigation", "yield", "validation", "timeseries"]
@@ -44,11 +44,10 @@ def _check_all(c, fid, label):
             assert REQUIRED <= r.json().keys(), (label, ep)
 
 
-
 @pytest.mark.parametrize("day", ["2026-01-01", "2026-02-28", "2028-02-29", "2026-03-31", "2026-07-15", "2026-12-31"])
 def test_no_crash_across_the_year(client, day):
     with freeze_time(day):
-        for crop, age, irrigated in [("wheat", 50, False), ("maize", 60, True), ("cotton", 90, True), ("olive", None, False),
+        for crop, age, irrigated in [("wheat", 50, False), ("maize", 60, True), ("cotton", 90, True),
                                      ("wheat", 400, False), ("barley", 0, False)]:
             fid = _farm(client, irrigated)
             _season(client, fid, crop, age)

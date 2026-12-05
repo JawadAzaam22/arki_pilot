@@ -1,0 +1,11 @@
+# Published yield ranges (t/ha) used ONLY as sanity bands for tests -- never as training data.
+# `published` = what the sources state; `test_band` = published range widened by ~25 % so the test flags only clearly implausible output.
+wheat_rainfed:
+  published: [0.18, 1.7]   # S01 0.5-1.5; S02 0.7-1.7; S12 national rainfed 2014-2023: 0.18-1.61, governorates 2023: 0.36-1.57
+  test_band: [0.15, 2.1]
+  sources: [S01, S02, S12]
+  note: semi-arid governorates only (Hasakah, Aleppo, Hama, Suwayda). Tartus (coastal) is not covered.
+wheat_irrigated:
+  published: [2.4, 3.9]    # S02 3.0-3.9; S12 national irrigated 2014-2023: 2.44-3.47, governorates 2023: 2.8-3.9
+  test_band: [1.9, 4.9]
+  sources: [S02, S12]

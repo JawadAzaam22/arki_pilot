@@ -1,15 +1,16 @@
 import datetime as dt
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
 
 class FarmCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
-    geometry: dict  # GeoJSON Polygon
+    geometry: dict
     is_irrigated: bool = False
     governorate: Optional[str] = None
     soil_texture: str = "loam"
+    soil_notes: list[str] = Field(default_factory=list)
 
 
 class FarmOut(BaseModel):
@@ -19,6 +20,7 @@ class FarmOut(BaseModel):
     is_irrigated: bool
     governorate: Optional[str]
     soil_texture: str
+    soil_notes: Optional[str] = None
     centroid_lat: float
     centroid_lon: float
     geometry: dict
@@ -28,6 +30,8 @@ class FarmOut(BaseModel):
 class SeasonCreate(BaseModel):
     crop: str
     planting_date: Optional[dt.date] = None
+    seed_quantity: Optional[float] = Field(default=None, gt=0)
+    seed_unit: Optional[Literal["kg", "kg/ha"]] = None
 
 
 class SeasonOut(BaseModel):
@@ -37,6 +41,8 @@ class SeasonOut(BaseModel):
     planting_date: Optional[dt.date]
     harvest_date: Optional[dt.date]
     status: str
+    seed_quantity: Optional[float] = None
+    seed_unit: Optional[str] = None
     model_config = {"from_attributes": True}
 
 
@@ -64,3 +70,5 @@ class FeedbackIn(BaseModel):
     useful: Optional[bool] = None
     acted: Optional[bool] = None
     note: Optional[str] = Field(default=None, max_length=500)
+    true_crop: Optional[Literal["wheat", "barley", "maize", "cotton"]] = None
+    true_cause: Optional[Literal["none", "water", "heat", "frost"]] = None

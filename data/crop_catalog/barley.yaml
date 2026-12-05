@@ -15,3 +15,8 @@ irrigation_required: false
 max_yield_t_ha: 5.0
 planting_months: [11, 12]
 notes: "أكثر تحمّلاً للجفاف من القمح؛ قيمة Ky تقريبية وتحتاج مراجعة."
+
+eligibility:
+  basis: "تقدير مبدئي: المنطقة الرابعة صالحة للشعير أو الرعي فقط (FAO)؛ يحتاج مراجعة مهندس زراعي"
+  rainfed: {suitable: [2, 3, 4], marginal: [1]}
+  irrigated: {suitable: [1, 2, 3, 4], marginal: [5]}

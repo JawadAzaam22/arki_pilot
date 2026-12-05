@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from statistics import mean
 
+from ml import inference
+
 from .catalog import STAGE_AR, CropSpec
 from .context import FarmContext, data_as_of, quality, water_state
 from .explainer import explain, unavailable
+from .ml_bridge import sat_tuples, weather_rows
 
 
 def _sat_signals(crop: CropSpec, stage: str, sat: list) -> tuple[list, list]:
@@ -77,11 +80,22 @@ def detect(ctx: FarmContext) -> dict:
             "stage": stage, "sensitive": sensitive, "evidence": min(0.85, ev), "q": q, "bal": bal}
 
 
+CAUSE_AR = {"none": "لا إجهاد", "water": "إجهاد مائي", "heat": "إجهاد حراري", "frost": "إجهاد صقيع"}
+
+
+def _ml_stress(ctx: FarmContext, r: dict) -> dict | None:
+    bal = r["bal"]
+    if not bal or ctx.crop is None:
+        return None
+    return inference.diagnose_stress(crop_key=ctx.crop.key, rows=bal["rows"], weather=weather_rows(ctx), sat=sat_tuples(ctx), day=ctx.today)
+
+
 def advise(ctx: FarmContext) -> dict:
     if not (ctx.season and ctx.crop):
         return unavailable("سجّل محصولك وتاريخ زراعته أولاً", "لا يوجد موسم نشط لهذه الأرض")
     r = detect(ctx)
     q = r["q"]
+    ml = _ml_stress(ctx, r)
     stage_ar = STAGE_AR.get(r["stage"], r["stage"])
     if r["signals"]:
         reason = "؛ ".join(s["label"] for s in r["signals"])
@@ -93,7 +107,7 @@ def advise(ctx: FarmContext) -> dict:
               "متوسط": "تحقق ميدانياً من الحقل خلال أيام وراجع الري إن أمكن",
               "منخفض": "راقب الحقل؛ إشارة ضعيفة",
               "لا إشارات": "استمر بالمراقبة"}[r["severity"]]
-    sources = ["ميزان مائي FAO-56", "طقس Open-Meteo (ERA5)"]
+    sources = ["ميزان مائي FAO-56", "طقس Open-Meteo (هوية النموذج غير محفوظة في الأرشيف القديم)"]
     if r["bal"] and r["bal"]["anchors_used"]:
         sources.append("حساس رطوبة التربة")
     if q["sat_fresh"]:
@@ -103,7 +117,23 @@ def advise(ctx: FarmContext) -> dict:
     limits += [f"بيانات ناقصة: {m}" for m in r["missing"]]
     if q["synthetic"]:
         limits.insert(0, "⚠️ بيانات تجريبية (synthetic) — لأغراض العرض فقط.")
+    details = {"score": round(r["score"], 2), "stage": stage_ar, "signals": r["signals"]}
+    version, alert, severity = "stress-rules-v0", r["alert"], r["severity"]
+    if ml:
+        risk = 1 - ml["proba"]["none"]
+        cause = CAUSE_AR[ml["top"]]
+        severity = "مرتفع" if risk >= 0.65 else "متوسط" if risk >= 0.4 else "منخفض" if risk >= 0.2 else "لا إشارات"
+        alert = r["alert"] or risk >= 0.5
+        action = ((f"{cause} محتمل بثقة {ml['confidence']:.0%}" + (" (مؤشر مبدئي)" if ml["n_real"] == 0 else ""))
+                  if ml["top"] != "none" else "لا إجهاد محتمل حالياً") + \
+                 " — " + {"مرتفع": "تحقق ميدانياً اليوم", "متوسط": "تحقق ميدانياً خلال أيام", "منخفض": "راقب الحقل",
+                          "لا إشارات": "استمر بالمراقبة"}[severity]
+        reason += " | احتمالات النموذج: " + "، ".join(f"{CAUSE_AR[k]} {v:.0%}" for k, v in sorted(ml["proba"].items(), key=lambda kv: -kv[1]) if v >= 0.05)
+        sources.append("نموذج تصنيف الإجهاد (تعلّم آلي)")
+        limits.insert(0, "الاحتمالات من نموذج دُرّب على تسميات شبه مؤكَّدة وليس على تشخيصات حقلية؛ صحّح السبب الحقيقي من زر التقييم ليُسجَّل كعيّنة موثوقة."
+                      if ml["n_real"] == 0 else f"النموذج تعلّم من {ml['n_real']} تصحيحاً حقيقياً.")
+        details["ml"] = {"proba": {k: round(v, 3) for k, v in ml["proba"].items()}, "features": ml["features"]}
+        version = f"stress-ml-{ml['model_version']}+rules"
     return explain(action=action, reason=reason, sources=sources, evidence=r["evidence"], limitations=limits,
-                   data_as_of=data_as_of(q), model_version="stress-rules-v0",
-                   details={"score": round(r["score"], 2), "stage": stage_ar, "signals": r["signals"]},
-                   alert=r["alert"], severity=r["severity"], stage=r["stage"])
+                   data_as_of=data_as_of(q), model_version=version, details=details,
+                   alert=alert, severity=severity, stage=r["stage"])

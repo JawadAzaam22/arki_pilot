@@ -31,7 +31,9 @@ def ingest(payload: SensorIn, x_device_key: str = Header(default=""), db: Sessio
 
 
 @router.get("/{farm_id}/latest")
-def latest(farm_id: int, limit: int = 50, db: Session = Depends(get_db)):
+def latest(farm_id: int, limit: int = 50, x_device_key: str = Header(default=""), db: Session = Depends(get_db)):
+    if x_device_key != settings.device_api_key:
+        raise HTTPException(401, "مفتاح غير صحيح")
     rows = db.scalars(select(SensorReading).where(SensorReading.farm_id == farm_id)
                       .order_by(SensorReading.ts.desc()).limit(min(limit, 500))).all()
     return [{"device_id": r.device_id, "ts": r.ts.isoformat(), "soil_moisture": r.soil_moisture,

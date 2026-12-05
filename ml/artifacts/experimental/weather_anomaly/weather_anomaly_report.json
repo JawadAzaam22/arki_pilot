@@ -1,0 +1,271 @@
+{
+ "created_at": "2026-12-02T20:57:39+00:00",
+ "version": "weather-anomaly-experiment-v1",
+ "state": "experimental_model",
+ "source": "Open-Meteo legacy daily weather CSVs; model identity and timezone metadata are not retained",
+ "training_until": "2021-12-31",
+ "holdout_from": "2022-01-01",
+ "method": "per-governorate IsolationForest on day-of-year robust weather anomalies",
+ "features": [
+  "tmax_c",
+  "tmin_c",
+  "log1p_rain_mm",
+  "et0_mm"
+ ],
+ "governorates": {
+  "hasakah": {
+   "governorate": "hasakah",
+   "state": "experimental_model",
+   "training_period": {
+    "start": "2001-01-01",
+    "end": "2021-12-31",
+    "years": 21,
+    "n": 7670
+   },
+   "holdout_period": {
+    "start": "2022-01-01",
+    "end": "2025-12-31",
+    "years": 4,
+    "n": 1461
+   },
+   "features": [
+    "tmax_c",
+    "tmin_c",
+    "log1p_rain_mm",
+    "et0_mm"
+   ],
+   "training_anomaly_rate": 0.02,
+   "holdout_anomaly_rate": 0.0274,
+   "holdout_by_year": {
+    "2022": {
+     "n": 365,
+     "anomalies": 10,
+     "anomaly_rate": 0.0274
+    },
+    "2023": {
+     "n": 365,
+     "anomalies": 10,
+     "anomaly_rate": 0.0274
+    },
+    "2024": {
+     "n": 366,
+     "anomalies": 7,
+     "anomaly_rate": 0.0191
+    },
+    "2025": {
+     "n": 365,
+     "anomalies": 13,
+     "anomaly_rate": 0.0356
+    }
+   },
+   "labels_used": 0,
+   "soil_moisture_joined": false,
+   "artifact": "weather_anomaly_hasakah.joblib",
+   "interpretation": "Unsupervised weather anomaly score only; no accuracy, probability, field diagnosis, or runtime inference claim."
+  },
+  "aleppo": {
+   "governorate": "aleppo",
+   "state": "experimental_model",
+   "training_period": {
+    "start": "2001-01-01",
+    "end": "2021-12-31",
+    "years": 21,
+    "n": 7670
+   },
+   "holdout_period": {
+    "start": "2022-01-01",
+    "end": "2025-12-31",
+    "years": 4,
+    "n": 1461
+   },
+   "features": [
+    "tmax_c",
+    "tmin_c",
+    "log1p_rain_mm",
+    "et0_mm"
+   ],
+   "training_anomaly_rate": 0.02,
+   "holdout_anomaly_rate": 0.0294,
+   "holdout_by_year": {
+    "2022": {
+     "n": 365,
+     "anomalies": 11,
+     "anomaly_rate": 0.0301
+    },
+    "2023": {
+     "n": 365,
+     "anomalies": 10,
+     "anomaly_rate": 0.0274
+    },
+    "2024": {
+     "n": 366,
+     "anomalies": 10,
+     "anomaly_rate": 0.0273
+    },
+    "2025": {
+     "n": 365,
+     "anomalies": 12,
+     "anomaly_rate": 0.0329
+    }
+   },
+   "labels_used": 0,
+   "soil_moisture_joined": false,
+   "artifact": "weather_anomaly_aleppo.joblib",
+   "interpretation": "Unsupervised weather anomaly score only; no accuracy, probability, field diagnosis, or runtime inference claim."
+  },
+  "hama": {
+   "governorate": "hama",
+   "state": "experimental_model",
+   "training_period": {
+    "start": "2001-01-01",
+    "end": "2021-12-31",
+    "years": 21,
+    "n": 7670
+   },
+   "holdout_period": {
+    "start": "2022-01-01",
+    "end": "2025-12-31",
+    "years": 4,
+    "n": 1461
+   },
+   "features": [
+    "tmax_c",
+    "tmin_c",
+    "log1p_rain_mm",
+    "et0_mm"
+   ],
+   "training_anomaly_rate": 0.02,
+   "holdout_anomaly_rate": 0.0233,
+   "holdout_by_year": {
+    "2022": {
+     "n": 365,
+     "anomalies": 10,
+     "anomaly_rate": 0.0274
+    },
+    "2023": {
+     "n": 365,
+     "anomalies": 5,
+     "anomaly_rate": 0.0137
+    },
+    "2024": {
+     "n": 366,
+     "anomalies": 8,
+     "anomaly_rate": 0.0219
+    },
+    "2025": {
+     "n": 365,
+     "anomalies": 11,
+     "anomaly_rate": 0.0301
+    }
+   },
+   "labels_used": 0,
+   "soil_moisture_joined": false,
+   "artifact": "weather_anomaly_hama.joblib",
+   "interpretation": "Unsupervised weather anomaly score only; no accuracy, probability, field diagnosis, or runtime inference claim."
+  },
+  "suwayda": {
+   "governorate": "suwayda",
+   "state": "experimental_model",
+   "training_period": {
+    "start": "2001-01-01",
+    "end": "2021-12-31",
+    "years": 21,
+    "n": 7670
+   },
+   "holdout_period": {
+    "start": "2022-01-01",
+    "end": "2025-12-31",
+    "years": 4,
+    "n": 1461
+   },
+   "features": [
+    "tmax_c",
+    "tmin_c",
+    "log1p_rain_mm",
+    "et0_mm"
+   ],
+   "training_anomaly_rate": 0.02,
+   "holdout_anomaly_rate": 0.0246,
+   "holdout_by_year": {
+    "2022": {
+     "n": 365,
+     "anomalies": 10,
+     "anomaly_rate": 0.0274
+    },
+    "2023": {
+     "n": 365,
+     "anomalies": 14,
+     "anomaly_rate": 0.0384
+    },
+    "2024": {
+     "n": 366,
+     "anomalies": 6,
+     "anomaly_rate": 0.0164
+    },
+    "2025": {
+     "n": 365,
+     "anomalies": 6,
+     "anomaly_rate": 0.0164
+    }
+   },
+   "labels_used": 0,
+   "soil_moisture_joined": false,
+   "artifact": "weather_anomaly_suwayda.joblib",
+   "interpretation": "Unsupervised weather anomaly score only; no accuracy, probability, field diagnosis, or runtime inference claim."
+  },
+  "tartus": {
+   "governorate": "tartus",
+   "state": "experimental_model",
+   "training_period": {
+    "start": "2001-01-01",
+    "end": "2021-12-31",
+    "years": 21,
+    "n": 7670
+   },
+   "holdout_period": {
+    "start": "2022-01-01",
+    "end": "2025-12-31",
+    "years": 4,
+    "n": 1461
+   },
+   "features": [
+    "tmax_c",
+    "tmin_c",
+    "log1p_rain_mm",
+    "et0_mm"
+   ],
+   "training_anomaly_rate": 0.02,
+   "holdout_anomaly_rate": 0.0356,
+   "holdout_by_year": {
+    "2022": {
+     "n": 365,
+     "anomalies": 7,
+     "anomaly_rate": 0.0192
+    },
+    "2023": {
+     "n": 365,
+     "anomalies": 15,
+     "anomaly_rate": 0.0411
+    },
+    "2024": {
+     "n": 366,
+     "anomalies": 21,
+     "anomaly_rate": 0.0574
+    },
+    "2025": {
+     "n": 365,
+     "anomalies": 9,
+     "anomaly_rate": 0.0247
+    }
+   },
+   "labels_used": 0,
+   "soil_moisture_joined": false,
+   "artifact": "weather_anomaly_tartus.joblib",
+   "interpretation": "Unsupervised weather anomaly score only; no accuracy, probability, field diagnosis, or runtime inference claim."
+  }
+ },
+ "labels_used": 0,
+ "soil_moisture_joined": false,
+ "runtime_inference_enabled": false,
+ "interpretation": "Temporal holdout diagnostics are not accuracy metrics. Scores are not probabilities, diagnoses, or predictions of crop damage."
+}

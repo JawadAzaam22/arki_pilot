@@ -17,6 +17,8 @@ SECRET_PATTERNS = {
     "مسار شخصي (ويندوز)": re.compile(r"[A-Za-z]:\\Users\\[^\\\s]+\\"),
 }
 SELF = Path(__file__).name
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 
 def candidate_files() -> list[Path]:
@@ -33,7 +35,7 @@ def main() -> int:
     files = candidate_files()
     for f in files:
         rel = f.relative_to(ROOT).as_posix()
-        if f.name in FORBIDDEN_NAMES or f.suffix in FORBIDDEN_SUFFIX or FORBIDDEN_PARTS & set(f.parts):
+        if f.name in FORBIDDEN_NAMES or f.suffix in FORBIDDEN_SUFFIX or FORBIDDEN_PARTS & set(f.parts) or any(p.endswith("venv") for p in f.parts):
             problems.append(f"ملف يجب ألا يُرفع: {rel}")
             continue
         if f.stat().st_size > MAX_MB * 1024 * 1024:

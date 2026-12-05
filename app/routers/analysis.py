@@ -5,9 +5,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
-from ..models import Prediction
+from ..models import Farm, Prediction
 from ..schemas import FeedbackIn
 from ..services import context as C
+from ..services import learning
+from ..services.ml_bridge import agri_year_obs
 from ..services import crop_check, irrigation, stress_detector, suitability, validation, yield_estimator
 
 router = APIRouter()
@@ -74,4 +76,15 @@ def feedback(prediction_id: int, payload: FeedbackIn, db: Session = Depends(get_
         p.acted = payload.acted
     p.feedback_note, p.feedback_at = payload.note, C.utcnow()
     db.commit()
-    return {"ok": True}
+    learned = None
+    farm = db.get(Farm, p.farm_id)
+    if p.kind == "stress" and payload.true_cause:
+        feats = ((p.payload or {}).get("details") or {}).get("ml", {}).get("features")
+        if feats:
+            learned = learning.record_stress_feedback(db, farm, feats, payload.true_cause)
+    elif p.kind == "crop" and payload.true_crop:
+        ctx = C.load_context(db, p.farm_id)
+        obs = agri_year_obs(ctx) if ctx else []
+        if len(obs) >= 4:
+            learned = learning.record_crop_confirmation(db, farm, payload.true_crop, obs)
+    return {"ok": True, "learned_sample_id": learned}

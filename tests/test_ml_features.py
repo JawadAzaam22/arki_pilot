@@ -5,7 +5,7 @@ import pytest
 
 def test_month_features_interpolates_and_peaks():
     pytest.importorskip("pandas")
-    from ml.train_classifier import month_features
+    from ml.features import month_features
 
     obs = [(dt.date(2026, m, 15), v) for m, v in [(1, .3), (2, .5), (4, .8), (5, .4)]]
     f = month_features(obs)

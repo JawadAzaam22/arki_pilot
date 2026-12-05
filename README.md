@@ -1,96 +1,84 @@
-# 🌾 AgriPilot — Explainable Agricultural Decision Support
+# AgriPilot
 
-[![CI](https://github.com/<organization>/agripilot/actions/workflows/ci.yml/badge.svg)](https://github.com/<organization>/agripilot/actions/workflows/ci.yml)
+AgriPilot is an explainable, local-first agricultural decision-support prototype for Syrian crop planning. It combines transparent agronomic calculations, source-labelled data, and bounded machine-learning experiments. It is a capstone prototype, not a certified advisory service or a field-validated ML product.
 
-AgriPilot combines weather, Sentinel-2 imagery, soil properties, and sensor readings into **one recommendation with its rationale, sources, evidence strength, and limitations**. The farmer makes the final decision.
+## Scope and phases
 
-> ⚠️ **Project status: exploratory prototype (v0.2).** The project currently runs on **synthetic data**. Crop catalog values, thresholds, and climate values are **drafts** that have not been reviewed by an agronomist. Do not use any value for a real agricultural decision before phases 1–2 of the [roadmap](docs/ROADMAP.md).
+**Phase 1 (core):** five governorates—Hama, Aleppo, Tartus, Hasakah, and As-Suwayda—and four field crops—wheat, barley, maize, and cotton. Features include farm and season management, rule-based crop suitability, dry/average/wet historical rainfall scenarios, indicative yield, growth-stage water/heat/frost risk, advisory FAO-56 irrigation, and seeding-rate inputs.
 
-## Honest status
+**Phase 2 (optional):** stored-data monitoring and the Tajikistan CAWa research demonstration. Sentinel refresh is available through the existing optional workflow, but live satellite retrieval is not certified by the local tests. CAWa data are from Uzbekistan and Tajikistan, not Syria.
 
-| Status | Items |
-|---|---|
-| ✅ **Complete and automatically tested** | FAO-56 water balance · ET0 · geometry and area validation · mandatory recommendation schema (`explain`) · irrigation/stress/crop-consistency/suitability/yield/validation services · 20 validated API routes · synthetic data and seeding · edge cases and year boundaries · Arabic UI (automated smoke check) · CI and repository hygiene checks |
-| ⚠️ **Working but draft/advisory** | Crop catalog and governorate climate · stress weights and thresholds · evidence strength (not calibrated probability) · crop consistency (curve heuristic, not a classifier) · yield estimation (wide FAO-33 range) · sensor integration v0 |
-| 🔬 **Written but not tested live** | Open-Meteo weather fetching (mock-tested request format only) · Sentinel-2 through Google Earth Engine · **Docker Compose** · PostgreSQL (tests use SQLite) · ESP32 firmware · classifier training script (no real labels) |
-| ❌ **Not implemented yet** | Farmer authentication and per-device keys · Alembic migrations · trained ML model · SoilGrids · WhatsApp/SMS channel · rate limiting |
+Yield and irrigation advice are estimates, not prescriptions. Field yield and stress use agronomic or rule-based fallbacks where field-level ML evidence is unavailable. Administrative yield results are governorate aggregates. ERA5-Land moisture is a regional reanalysis product. NDVI/NDMI are satellite indicators; NDMI is not a direct soil-moisture measurement.
 
-See [ROADMAP.md](docs/ROADMAP.md), [DATA_PLAN.md](docs/DATA_PLAN.md), and [BACKLOG.md](docs/BACKLOG.md) for details.
+## Technology
 
-## Quick start (synthetic data, no internet or external database)
+- Python 3.11/3.12, FastAPI, SQLAlchemy, Alembic, SQLite by default.
+- React 18 and Vite 6 frontend; Arabic/English with RTL/LTR layout.
+- Local-first Data Hub, YAML crop/region configuration, optional ML and geospatial pipelines.
+- PostgreSQL/PostGIS is an optional Docker Compose configuration.
 
-Requirement: Python 3.11 or newer. **On Windows always use `python -m …`** (do not invoke tools such as Streamlit by putting their executable name after `python`).
+## Windows setup
 
-**Windows (PowerShell):**
+Use PowerShell from the repository root. Python 3.11 or 3.12 and Node.js 22 are supported.
 
 ```powershell
-python -m pip install -r requirements/api.txt -r requirements/ui.txt
-python -m scripts.seed_demo --reset                    # creates agripilot.db and five demo farms
-python -m uvicorn app.main:app --port 8000             # terminal 1: API → http://localhost:8000/docs
-python -m streamlit run frontend/app.py                # terminal 2: UI → http://localhost:8501
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements\dev.txt
+$dbPath = Join-Path $env:TEMP "agripilot-local.db"
+$env:DATABASE_URL = "sqlite:///$($dbPath.Replace('\','/'))"
+python -m uvicorn app.main:app --reload --port 8000
 ```
 
-**Linux/macOS:**
+The API starts Alembic migrations against `DATABASE_URL`; the example uses a temporary database, not the repository's local `agripilot.db`. Keep the environment variable in that PowerShell session. Open `http://127.0.0.1:8000/docs` for the API.
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements/api.txt -r requirements/ui.txt
-python -m scripts.seed_demo --reset
-python -m uvicorn app.main:app --port 8000 &
-python -m streamlit run frontend/app.py
-```
-
-SQLite is created automatically inside the project directory. **Do not click “Refresh weather data” for demo farms**; that mixes synthetic data with real data.
-
-## Development
+In a second PowerShell window, run the web client:
 
 ```powershell
-python -m pip install -r requirements/dev.txt
-python -m ruff check .
+Set-Location web
+npm ci
+npm run dev
+```
+
+Vite runs at `http://localhost:5173` and proxies API requests to `http://localhost:8000`. To build the frontend bundle, run `npm run build` in `web/`; the API serves `web/dist/` when present.
+
+## Local data and configuration
+
+Copy `.env.example` to `.env` only if you need local configuration, then enter secrets locally; never paste or commit `.env`. Settings include `DATABASE_URL`, `DEVICE_API_KEY`, `ADMIN_API_KEY`, `CORS_ORIGINS`, and `APP_ENV`.
+
+Historical season plans need at least eight complete local weather years for the selected governorate. Required external source files, materialized Data Hub tables, local model binaries, and the CAWa archive are intentionally not included in the standard Git checkout. Data-dependent outputs may be unavailable in a clean checkout until the required, authorized data and artifacts are supplied locally. Do not treat demo records as scientific observations.
+
+## Model status and Phase 2
+
+Inspect model status at `GET /ml/models` and the administrative evaluation at `GET /ml/yield-report`. Model status distinguishes evaluation, artifact availability, loading and inference. Available experimental endpoints are documented through the FastAPI OpenAPI page at `http://127.0.0.1:8000/docs`.
+
+The Phase 2 demonstration uses local CAWa data and an existing candidate artifact; it does not train a model:
+
+```powershell
+python -m notebooks.phase2_tajikistan.run_phase2_demo
+```
+
+The script writes figures, tables and a run summary under `notebooks/phase2_tajikistan/outputs/`. Keep these outputs distinct from Syrian farm evidence. The CAWa archive's redistribution terms must be confirmed before redistributing its original data.
+
+## Checks
+
+Run Python quality checks and tests from the repository root:
+
+```powershell
+python -m ruff check app ml data_hub scripts tests pipeline
 python scripts/check_repo.py
 python -m pytest -q
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for contribution rules. See [TEAM_PLAN.md](docs/TEAM_PLAN.md) for work allocation and [GITHUB_SETUP.md](docs/GITHUB_SETUP.md) for repository launch instructions.
+Build and validate the frontend from `web/`:
+
+```powershell
+npm ci
+npm run build
+```
+
+The frontend package currently has no dedicated test script. Refer to the test command output from the current release rather than assuming an old test count.
 
 ## Docker
 
-Docker support is not tested yet (task P0-04):
-
-```bash
-docker compose up --build
-docker compose exec api python -m scripts.seed_demo
-```
-
-The UI is available on port 8501 and the API on port 8000. Optionally create `.env` from `.env.example` to configure `DEVICE_API_KEY`.
-
-## Project layout
-
-```text
-app/        FastAPI: routers (farms, analysis, sensors) and calculation services
-pipeline/   weather.py · sentinel_gee.py · synthetic.py · climatology.py · run.py
-ml/         train_classifier.py (leave-one-governorate-out)
-frontend/   Streamlit RTL UI communicating with the API over HTTP only
-data/       crop_catalog/*.yaml · regions.yaml (knowledge base)
-scripts/    seed_demo.py · check_repo.py
-tests/      pytest (pure calculations, API, and edge cases)
-docs/       roadmap · data plan · team plan · backlog · GitHub setup · code notes
-```
-
-## Send a sensor reading
-
-```powershell
-$h = @{ "X-Device-Key" = "dev-device-key-change-me" }
-$b = @{ device_id="kit-01"; farm_id=1; ts=(Get-Date).ToUniversalTime().ToString("o"); soil_moisture=0.24 } | ConvertTo-Json
-Invoke-RestMethod -Method Post -Uri http://localhost:8000/sensors/ingest -Headers $h -ContentType "application/json" -Body $b
-```
-
-`soil_moisture` is volumetric water content (0–0.7 m³/m³) **after calibration**. Change `DEVICE_API_KEY` in `.env` before any deployment.
-
-## Security and privacy
-
-Farm boundaries and locations are sensitive data: **never commit real farmer data to the repository**. Farmer authentication is not implemented, so do not expose the server to the internet before phase 3.
-
-## License
-
-Not decided yet (see [GITHUB_SETUP.md](docs/GITHUB_SETUP.md)). Until then, all rights reserved.
+Docker Compose is optional. Its configuration is provided in `docker-compose.yml`; Docker build and runtime have not been certified by the local acceptance checks described for this release. Review the Compose configuration and configure a separate database before starting containers. The API applies Alembic migrations at startup, so do not point it at a production database without a separate migration plan.

@@ -15,3 +15,8 @@ irrigation_required: true
 max_yield_t_ha: 11.0
 planting_months: [4, 5, 7]
 notes: "التزهير الذكري/الأنثوي أشد المراحل حساسية للعطش والحرارة."
+
+eligibility:
+  basis: "تقدير مبدئي: الذرة محصول صيفي يحتاج ريّاً؛ يحتاج مراجعة مهندس زراعي"
+  rainfed: {suitable: [], marginal: []}
+  irrigated: {suitable: [1, 2, 3], marginal: [4, 5]}

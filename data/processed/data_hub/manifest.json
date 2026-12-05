@@ -1,0 +1,268 @@
+{
+  "created_at": "2026-12-02T14:31:23.780129+00:00",
+  "scope_governorates": [
+    "hama",
+    "aleppo",
+    "tartus",
+    "hasakah",
+    "suwayda"
+  ],
+  "policy": {
+    "local_first": true,
+    "rainfall_priority": [
+      "moa_gauge",
+      "station_mean",
+      "gridded_weather_estimate_bias_adjusted"
+    ],
+    "evidence_hierarchy": {
+      "spatial": {
+        "governorate": {
+          "official_aggregate": 1,
+          "station_observation_aggregate": 2,
+          "external_gridded_estimate": 3,
+          "reanalysis_estimate": 3,
+          "expert_prior": 4,
+          "synthetic": 99
+        },
+        "field": {
+          "verified_field_observation": 1,
+          "calibrated_sensor_observation": 1,
+          "station_observation": 2,
+          "satellite_derived": 3,
+          "reanalysis_estimate": 4,
+          "external_gridded_estimate": 4,
+          "official_aggregate": 99,
+          "expert_prior": 99,
+          "synthetic": 99
+        }
+      },
+      "variables": {
+        "yield": {
+          "field_label_sources": [
+            "verified_field_observation"
+          ],
+          "governorate_reference_sources": [
+            "official_aggregate"
+          ],
+          "never_field_label": [
+            "official_aggregate",
+            "synthetic",
+            "farmer_reported"
+          ]
+        },
+        "rainfall": {
+          "governorate_precedence": [
+            "official_aggregate",
+            "station_observation_aggregate",
+            "external_gridded_estimate"
+          ],
+          "external_fallback_is_feature_only": true
+        },
+        "soil_moisture": {
+          "field_precedence": [
+            "calibrated_sensor_observation",
+            "station_observation",
+            "reanalysis_estimate"
+          ],
+          "reanalysis_is_not_field_truth": true
+        },
+        "soil_properties": {
+          "field_precedence": [
+            "verified_lab_sample",
+            "official_soil_survey",
+            "global_gridded_soil_estimate",
+            "expert_prior"
+          ],
+          "regional_descriptions_are_priors_only": true
+        },
+        "vegetation_index": {
+          "field_series_source": "satellite_derived",
+          "crop_training_requires": "independently verified field-season crop label",
+          "ndvi_ndmi_are_not_soil_moisture_measurements": true
+        }
+      }
+    },
+    "unverified_station_candidate_used_for_features": false,
+    "external_estimates_allowed_as_auxiliary_features": true,
+    "external_estimates_are_training_labels": false,
+    "official_governorate_yield_is_field_label": false,
+    "historical_land_use_is_field_level": false,
+    "agronomy_guides_are_training_labels": false
+  },
+  "counts": {
+    "yield_rows": 310,
+    "yield_long_rows": 2115,
+    "official_governorate_rain_rows": 50,
+    "station_rain_rows": 323,
+    "selected_rain_feature_rows": 120,
+    "weather_daily_rows": 45655,
+    "soil_moisture_daily_rows": 20090,
+    "historical_land_use_rows": 95,
+    "agronomy_reference_rows": 3,
+    "source_catalog_rows": 8,
+    "canonical_observations_rows": 245543
+  },
+  "quality": {
+    "duplicate_yield_keys": 0,
+    "yield_arithmetic_mismatches": [
+      {
+        "year": 2011,
+        "gov": "tartus",
+        "crop": "maize",
+        "regime": "rf",
+        "reported_yield_kg_ha": 2784.0,
+        "calculated_yield_kg_ha": 2500.0,
+        "difference_kg_ha": -284.0,
+        "action": "retained; flagged for source review"
+      },
+      {
+        "year": 2012,
+        "gov": "tartus",
+        "crop": "maize",
+        "regime": "rf",
+        "reported_yield_kg_ha": 1765.0,
+        "calculated_yield_kg_ha": 1500.0,
+        "difference_kg_ha": -265.0,
+        "action": "retained; flagged for source review"
+      },
+      {
+        "year": 2015,
+        "gov": "hama",
+        "crop": "cotton",
+        "regime": "tot",
+        "reported_yield_kg_ha": 1667.0,
+        "calculated_yield_kg_ha": 1750.0,
+        "difference_kg_ha": 83.0,
+        "action": "retained; flagged for source review"
+      },
+      {
+        "year": 2015,
+        "gov": "hama",
+        "crop": "cotton",
+        "regime": "ir",
+        "reported_yield_kg_ha": 1667.0,
+        "calculated_yield_kg_ha": 1750.0,
+        "difference_kg_ha": 83.0,
+        "action": "retained; flagged for source review"
+      },
+      {
+        "year": 2022,
+        "gov": "hama",
+        "crop": "cotton",
+        "regime": "tot",
+        "reported_yield_kg_ha": 1300.0,
+        "calculated_yield_kg_ha": 1333.33,
+        "difference_kg_ha": 33.33,
+        "action": "retained; flagged for source review"
+      },
+      {
+        "year": 2022,
+        "gov": "hama",
+        "crop": "cotton",
+        "regime": "ir",
+        "reported_yield_kg_ha": 1300.0,
+        "calculated_yield_kg_ha": 1333.33,
+        "difference_kg_ha": 33.33,
+        "action": "retained; flagged for source review"
+      },
+      {
+        "year": 2023,
+        "gov": "tartus",
+        "crop": "maize",
+        "regime": "rf",
+        "reported_yield_kg_ha": 1450.0,
+        "calculated_yield_kg_ha": 2000.0,
+        "difference_kg_ha": 550.0,
+        "action": "retained; flagged for source review"
+      }
+    ],
+    "new_station_rows_pending_visual_review": 70,
+    "weather_legacy_timezone": "timezone=auto; model identity not stored in legacy raw files",
+    "soil_moisture_timezone": "UTC in downloader; verify same-day alignment before model-grade sensor fusion",
+    "land_use_unit_note": "hectares inferred from source table scale; must be checked against original PDF header",
+    "canonical_by_variable": {
+      "tmax_c": 45655,
+      "tmin_c": 45655,
+      "rain_mm": 45655,
+      "et0_mm": 45655,
+      "sm_0_7": 20090,
+      "sm_7_28": 20090,
+      "sm_28_100": 20090,
+      "area": 713,
+      "yield": 701,
+      "production": 701,
+      "rainfall_station": 323,
+      "rainfall": 120,
+      "forests": 5,
+      "meadows_pastures": 5,
+      "rocky_sandy_non_arable": 5,
+      "rivers_lakes": 5,
+      "buildings_public_utilities": 5,
+      "non_arable_total": 5,
+      "uncultivated_arable": 5,
+      "cultivated_arable": 5,
+      "arable_total": 5,
+      "total_area": 5,
+      "rainfed_trees": 5,
+      "rainfed_crops": 5,
+      "irrigated_trees": 5,
+      "irrigated_crops": 5,
+      "non_irrigated_total": 5,
+      "irrigated_total": 5,
+      "actually_planted_land": 5,
+      "fallow_land": 5,
+      "total_cultivated_land": 5
+    },
+    "out_of_scope_governorates_in_materialized_layers": []
+  },
+  "source_files": [
+    {
+      "path": "data\\external\\moa_crops_gov_2011_2023.csv",
+      "sha256": "deb4d3e0d943e2d348788cb8f7024a94da17a12a208f1e60c29c6d9665e7ecf0"
+    },
+    {
+      "path": "data\\external\\moa_crops_gov_2014_addendum.csv",
+      "sha256": "64ee2f763647e414c768c1d18d4efe469213f535814397547c2bf0192407f92a"
+    },
+    {
+      "path": "data\\external\\moa_rainfall_gov_2013_2023.csv",
+      "sha256": "dccb8c0d4ef64f4c058783f796f419310b3d1a1e035930a4786031304b9e7678"
+    },
+    {
+      "path": "data\\external\\moa_rain_stations_2001_2017.csv",
+      "sha256": "fceba2af2f27bcd95cb42ebf6b08ccc4da45c19b6f3c5ba5c895686ea64f6ac8"
+    },
+    {
+      "path": "data\\external\\moa_rain_stations_addendum_2001_2011.csv",
+      "sha256": "ab635d4317c7c1098978f6fc35509189cde87883632b4cfa9e781c827faa213d"
+    },
+    {
+      "path": "data\\external\\governorate_stations.csv",
+      "sha256": "a55c1201b9fa122cd68ec96036134bdb681d889cdae2e5dbd55ffcebe4f24e7e"
+    },
+    {
+      "path": "data\\external\\governorate_stations_addendum.csv",
+      "sha256": "57e90452105302d327faa118f2a95d2b3d230361a12ec61e59e5e01ea494e1ae"
+    },
+    {
+      "path": "data\\external\\SOURCES.csv",
+      "sha256": "39393025a2bbff228138a7561f1464c4d96bbf3d21a7bcde4cf694f1c1dd0ea1"
+    },
+    {
+      "path": "data\\reference\\historical_land_use_2011_five_governorates.csv",
+      "sha256": "8a12921dfb3c221655c7d9ce811f06752d0dc3534f66e406716c31e8edd21e29"
+    },
+    {
+      "path": "data\\reference\\data_sources_registry.csv",
+      "sha256": "68d01fe842885c1f4a9494c841f804e8ed9adb2416b2d827e38a7543347e0181"
+    },
+    {
+      "path": "data\\raw\\source_documents\\moa_statistical_abstract_2014_scan.pdf",
+      "sha256": "686c72d8ac73240312670243b7f87611639769fff27d4816e5848d4fe4e1e00c"
+    },
+    {
+      "path": "data_hub\\policy.py",
+      "sha256": "b259759c5665dd6e9a731fdb33320b23bec2755940efcf84663c0b9d644246ed"
+    }
+  ]
+}

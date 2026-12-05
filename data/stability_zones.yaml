@@ -1,0 +1,20 @@
+status: draft_needs_agronomist_review
+# Agricultural stability zones of Syria (introduced 1975, defined by average annual rainfall).
+# Sources: FAO country profile (fao.org/4/Y4732E) and GCSAR (gcsar.gov.sy). Rainfall limits of zones 3, 4 and 5 were
+# checked against those pages; limits of zones 1 and 2 are typical published values and are NOT verified here (verified: false).
+zones:
+  1: {name_ar: "المنطقة الأولى (الأمطار الغزيرة)", rain_mm_min: 600, rain_mm_max: null, verified: false}
+  2: {name_ar: "المنطقة الثانية", rain_mm_min: 350, rain_mm_max: 600, verified: false}
+  3: {name_ar: "المنطقة الثالثة", rain_mm_min: 250, rain_mm_max: 350, verified: true}
+  4: {name_ar: "المنطقة الرابعة (هامشية: شعير ورعي)", rain_mm_min: 200, rain_mm_max: 250, verified: true}
+  5: {name_ar: "المنطقة الخامسة (البادية والسهوب)", rain_mm_min: 0, rain_mm_max: 200, verified: true}
+
+# Governorate -> zones. `primary` is the zone of most of the governorate's farmland (derived from the annual rainfall in
+# regions.yaml); `others` are zones that cover parts of it. A single governorate spans several zones, so this table is coarse:
+# it flags obvious mismatches only. A per-location zone (rainfall at the field) is the planned refinement.
+governorates:
+  hasakah: {primary: 3, others: [2, 4, 5]}
+  aleppo:  {primary: 2, others: [1, 3, 4]}
+  hama:    {primary: 2, others: [1, 3, 4]}
+  suwayda: {primary: 2, others: [1, 3]}
+  tartus:  {primary: 1, others: [2]}

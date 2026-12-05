@@ -29,14 +29,14 @@ def main():
                 try:
                     from .weather import refresh_farm
                     refresh_farm(db, f, a.days_back)
-                except Exception as e:  # noqa: BLE001
+                except Exception as e:
                     failed += 1
                     log.error("weather farm %s failed: %s", f.id, e)
             if a.task in ("sentinel", "all"):
                 try:
                     from .sentinel_pc import refresh_farm_sat
                     refresh_farm_sat(db, f, days_back=a.days_back)
-                except Exception as e:  # noqa: BLE001
+                except Exception as e:
                     failed += 1
                     log.error("sentinel farm %s failed: %s", f.id, e)
         log.info("done: %d farms, %d failures", len(farms), failed)

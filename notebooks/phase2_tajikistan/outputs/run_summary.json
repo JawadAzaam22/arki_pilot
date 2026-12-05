@@ -1,0 +1,27 @@
+{
+  "executed_at": "2026-12-04T17:48:00+00:00",
+  "valid_json": true,
+  "dataset": "CAWa CropType",
+  "tajikistan_samples": 189,
+  "eligible_sample_country": "Tajikistan",
+  "reference_class": "alfalfa",
+  "random_forest_prediction": "wheat-other",
+  "random_forest_probabilities": {
+    "cotton": 0.018634550477045927,
+    "fallow": 0.008103510127024073,
+    "orchard": 0.06405931814787193,
+    "rice": 0.017269166087483297,
+    "wheat": 0.04511231196441151,
+    "wheat-maize": 0.0,
+    "wheat-other": 0.8066427048682736,
+    "wheat-rice": 0.04017843832788972
+  },
+  "dtw_prediction": null,
+  "dtw_distances": null,
+  "spatial_validation_macro_f1": 0.39957224677778963,
+  "spatial_validation_baseline_macro_f1": 0.08431562280084448,
+  "spatial_validation_balanced_accuracy": 0.4136966388395573,
+  "independent_field_validation": false,
+  "executed_notebook": "C:\\Users\\2023\\Desktop\\agripilot\\notebooks\\phase2_tajikistan\\outputs\\executed\\phase2_tajikistan_ml_demonstration.executed.ipynb",
+  "notebook_execution_status": "executed-with-nbclient"
+}

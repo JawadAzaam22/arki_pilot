@@ -1,6 +1,9 @@
+from ml import inference
+
 from .catalog import STAGE_AR
 from .context import FarmContext, data_as_of, quality, water_state
 from .explainer import explain, unavailable
+from .ml_bridge import balance_rows
 
 ASSUMED_EFFICIENCY = 0.70
 HORIZON = 7
@@ -13,6 +16,16 @@ def _evidence(q, irrigated):
     e += 0.15 if (q["irrigation_logged"] or not irrigated) else 0
     e += 0.05 if q["sat_fresh"] else 0
     return e
+
+
+def _ml_forecast(ctx, bal):
+    from .context import sensor_anchors
+    anchors = sensor_anchors(ctx)
+    if not anchors:
+        return None
+    return inference.forecast_moisture(rows_anchored=bal["rows"], rows_physics=balance_rows(ctx, use_sensors=False), sensor_by_day=anchors,
+                                       today=ctx.today, soil=ctx.farm.soil_texture, irrigated=bool(ctx.farm.is_irrigated),
+                                       gov=ctx.farm.governorate)
 
 
 def advise(ctx: FarmContext) -> dict:
@@ -50,7 +63,7 @@ def advise(ctx: FarmContext) -> dict:
     if q["synthetic"]:
         limits.insert(0, "⚠️ بيانات تجريبية (synthetic) — لأغراض العرض فقط.")
 
-    sources = ["ميزان مائي FAO-56", "طقس Open-Meteo (ERA5)"]
+    sources = ["ميزان مائي FAO-56", "طقس Open-Meteo (هوية النموذج غير محفوظة في الأرشيف القديم)"]
     if now["anchored"] or bal["anchors_used"]:
         sources.append("حساس رطوبة التربة (تصحيح الحالة)")
     details = {
@@ -79,12 +92,22 @@ def advise(ctx: FarmContext) -> dict:
         return explain(action=act, reason=reason, sources=sources, evidence=ev, limitations=limits,
                        data_as_of=data_as_of(q), details=details, days_until_irrigation=None, rainfed=True)
 
-
     if now["dr"] >= now["raw"]:
         days, net = 0, now["dr"]
     else:
         trig = next((r for r in fut if r["dr"] >= r["raw"]), None)
         days, net = ((max(0, (trig["day"] - ctx.today).days), trig["dr"]) if trig else (None, None))
+        mlf = _ml_forecast(ctx, bal)
+        if mlf:
+            details["ml_forecast"] = mlf
+            reason += f" تنبؤ التعلم الآلي (مصحَّح بقراءات الحساس، انحراف النموذج {mlf['last_residual']:+.3f}): "
+            h = mlf["days_until_threshold"]
+            reason += f"بلوغ حد الإجهاد خلال {h} أيام." if h else "لا بلوغ لحد الإجهاد خلال 7 أيام."
+            limits.append("التصحيح بالتعلم الآلي يعمل فقط مع قراءات حساس حديثة ونموذج مُختبَر؛ وإلا فالحساب فيزيائي بحت.")
+            if h:
+                days, net = h, fut[min(h, len(fut)) - 1]["dr"]
+            else:
+                days, net = None, None
     if days is None:
         act = f"لا حاجة للري خلال الأيام السبعة القادمة وفق التقدير (استنزاف {pct:.0f}% من الماء المتاح)."
         urgency = "منخفض"

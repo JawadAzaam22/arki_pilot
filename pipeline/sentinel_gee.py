@@ -18,7 +18,7 @@ def init_gee():
     import ee
     try:
         ee.Initialize(project=settings.gee_project or None)
-    except Exception:  # noqa: BLE001
+    except Exception:
         ee.Authenticate()
         ee.Initialize(project=settings.gee_project or None)
     return ee

@@ -4,7 +4,6 @@ from __future__ import annotations
 import datetime as dt
 import logging
 import os
-from collections import defaultdict
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -46,8 +45,6 @@ def fetch_series(
     )
     log.info("STAC returned %d scenes for %s to %s", len(items), start, end)
 
-    # A farm may intersect multiple tiles on one date. Keep the scene with
-    # the largest valid-pixel fraction; use lower scene cloud cover as tie-break.
     best_by_date: dict[dt.date, dict] = {}
     for item in items:
         try:

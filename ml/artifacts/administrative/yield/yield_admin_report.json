@@ -1,0 +1,852 @@
+{
+ "processing_version": "yield-admin-v2-local-first-5gov",
+ "label_type": "official_aggregate",
+ "level": "governorate",
+ "scope_governorates": [
+  "hasakah",
+  "aleppo",
+  "hama",
+  "suwayda",
+  "tartus"
+ ],
+ "rainfall_policy": "MoA governorate gauge > mapped local station mean > bias-adjusted cached gridded estimate; source indicators included",
+ "weather_archive_note": "Cached Open-Meteo daily archive model identity is not preserved in legacy files; not labelled ERA5-Land",
+ "method": "leave-one-year-out and leave-one-governorate-out; intervals cross-fitted",
+ "min_gain_to_replace_baseline": 0.05,
+ "evaluated_at": "2026-12-03T17:40:12+00:00",
+ "results": [
+  {
+   "crop": "wheat",
+   "regime": "rainfed",
+   "available": true,
+   "n": 53,
+   "years": [
+    2011,
+    2012,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "governorates": 5,
+   "mean_t_ha": 0.89,
+   "rain_source_share": {
+    "moa_gauge": 0.81,
+    "station_mean": 0.11,
+    "gridded_weather_estimate_bias_adjusted": 0.08
+   },
+   "loyo": {
+    "gov_median": {
+     "n": 53,
+     "mae_t_ha": 0.43,
+     "rmse_t_ha": 0.547,
+     "wape": 0.485,
+     "r2": -0.156,
+     "direction_accuracy": null
+    },
+    "ridge[rain_local_first]": {
+     "n": 53,
+     "mae_t_ha": 0.384,
+     "rmse_t_ha": 0.523,
+     "wape": 0.433,
+     "r2": -0.056,
+     "direction_accuracy": 0.542
+    },
+    "random_forest[rain_local_first]": {
+     "n": 53,
+     "mae_t_ha": 0.411,
+     "rmse_t_ha": 0.549,
+     "wape": 0.463,
+     "r2": -0.165,
+     "direction_accuracy": 0.521
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 53,
+     "mae_t_ha": 0.449,
+     "rmse_t_ha": 0.592,
+     "wape": 0.507,
+     "r2": -0.354,
+     "direction_accuracy": 0.562
+    },
+    "ridge[rain_local_first+weather_archive]": {
+     "n": 53,
+     "mae_t_ha": 0.441,
+     "rmse_t_ha": 0.61,
+     "wape": 0.497,
+     "r2": -0.44,
+     "direction_accuracy": 0.583
+    },
+    "random_forest[rain_local_first+weather_archive]": {
+     "n": 53,
+     "mae_t_ha": 0.449,
+     "rmse_t_ha": 0.575,
+     "wape": 0.507,
+     "r2": -0.277,
+     "direction_accuracy": 0.542
+    },
+    "hist_gradient_boosting[rain_local_first+weather_archive]": {
+     "n": 53,
+     "mae_t_ha": 0.51,
+     "rmse_t_ha": 0.654,
+     "wape": 0.575,
+     "r2": -0.653,
+     "direction_accuracy": 0.583
+    }
+   },
+   "logo": {
+    "gov_median": {
+     "n": 53,
+     "mae_t_ha": 0.415,
+     "rmse_t_ha": 0.525,
+     "wape": 0.467,
+     "r2": -0.066
+    },
+    "ridge[rain_local_first]": {
+     "n": 53,
+     "mae_t_ha": 0.451,
+     "rmse_t_ha": 0.579,
+     "wape": 0.508,
+     "r2": -0.298
+    },
+    "random_forest[rain_local_first]": {
+     "n": 53,
+     "mae_t_ha": 0.418,
+     "rmse_t_ha": 0.549,
+     "wape": 0.471,
+     "r2": -0.164
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 53,
+     "mae_t_ha": 0.44,
+     "rmse_t_ha": 0.581,
+     "wape": 0.496,
+     "r2": -0.304
+    },
+    "ridge[rain_local_first+weather_archive]": {
+     "n": 53,
+     "mae_t_ha": 0.798,
+     "rmse_t_ha": 1.203,
+     "wape": 0.899,
+     "r2": -4.601
+    },
+    "random_forest[rain_local_first+weather_archive]": {
+     "n": 53,
+     "mae_t_ha": 0.509,
+     "rmse_t_ha": 0.638,
+     "wape": 0.574,
+     "r2": -0.575
+    },
+    "hist_gradient_boosting[rain_local_first+weather_archive]": {
+     "n": 53,
+     "mae_t_ha": 0.589,
+     "rmse_t_ha": 0.712,
+     "wape": 0.664,
+     "r2": -0.961
+    }
+   },
+   "baseline": "gov_median",
+   "selected": "ridge[rain_local_first]",
+   "best_candidate": "ridge[rain_local_first]",
+   "best_gain": 0.107,
+   "best_beats_baseline_prob": 0.922,
+   "gain_vs_baseline": 0.107,
+   "interval": {
+    "kind": "additive",
+    "lo": -0.376,
+    "hi": 0.572,
+    "nominal": 0.8,
+    "n": 53,
+    "crossfit_coverage": 0.736,
+    "median_width_t_ha": 0.95
+   },
+   "by_governorate": {
+    "aleppo": {
+     "n": 11,
+     "mae_t_ha": 0.481,
+     "rmse_t_ha": 0.664,
+     "wape": 0.521,
+     "r2": -0.172
+    },
+    "hama": {
+     "n": 11,
+     "mae_t_ha": 0.524,
+     "rmse_t_ha": 0.678,
+     "wape": 0.474,
+     "r2": -0.36
+    },
+    "hasakah": {
+     "n": 9,
+     "mae_t_ha": 0.496,
+     "rmse_t_ha": 0.559,
+     "wape": 0.572,
+     "r2": -0.364
+    },
+    "suwayda": {
+     "n": 11,
+     "mae_t_ha": 0.295,
+     "rmse_t_ha": 0.353,
+     "wape": 0.562,
+     "r2": -0.244
+    },
+    "tartus": {
+     "n": 11,
+     "mae_t_ha": 0.146,
+     "rmse_t_ha": 0.185,
+     "wape": 0.145,
+     "r2": 0.283
+    }
+   },
+   "status": "evaluated_model",
+   "artifact": "yield_admin_wheat_rainfed.joblib"
+  },
+  {
+   "crop": "wheat",
+   "regime": "irrigated",
+   "available": true,
+   "n": 47,
+   "years": [
+    2011,
+    2012,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "governorates": 5,
+   "mean_t_ha": 2.91,
+   "rain_source_share": {
+    "moa_gauge": 0.83,
+    "station_mean": 0.13,
+    "gridded_weather_estimate_bias_adjusted": 0.04
+   },
+   "loyo": {
+    "gov_median": {
+     "n": 47,
+     "mae_t_ha": 0.604,
+     "rmse_t_ha": 0.764,
+     "wape": 0.208,
+     "r2": -0.247,
+     "direction_accuracy": null
+    },
+    "ridge[rain_local_first]": {
+     "n": 47,
+     "mae_t_ha": 0.498,
+     "rmse_t_ha": 0.645,
+     "wape": 0.171,
+     "r2": 0.112,
+     "direction_accuracy": 0.5
+    },
+    "random_forest[rain_local_first]": {
+     "n": 47,
+     "mae_t_ha": 0.616,
+     "rmse_t_ha": 0.773,
+     "wape": 0.212,
+     "r2": -0.277,
+     "direction_accuracy": 0.357
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 47,
+     "mae_t_ha": 0.628,
+     "rmse_t_ha": 0.792,
+     "wape": 0.216,
+     "r2": -0.338,
+     "direction_accuracy": 0.452
+    },
+    "ridge[rain_local_first+weather_archive]": {
+     "n": 47,
+     "mae_t_ha": 0.518,
+     "rmse_t_ha": 0.7,
+     "wape": 0.178,
+     "r2": -0.048,
+     "direction_accuracy": 0.429
+    },
+    "random_forest[rain_local_first+weather_archive]": {
+     "n": 47,
+     "mae_t_ha": 0.568,
+     "rmse_t_ha": 0.719,
+     "wape": 0.195,
+     "r2": -0.104,
+     "direction_accuracy": 0.476
+    },
+    "hist_gradient_boosting[rain_local_first+weather_archive]": {
+     "n": 47,
+     "mae_t_ha": 0.548,
+     "rmse_t_ha": 0.698,
+     "wape": 0.189,
+     "r2": -0.042,
+     "direction_accuracy": 0.571
+    }
+   },
+   "logo": {
+    "gov_median": {
+     "n": 47,
+     "mae_t_ha": 0.535,
+     "rmse_t_ha": 0.688,
+     "wape": 0.184,
+     "r2": -0.01
+    },
+    "ridge[rain_local_first]": {
+     "n": 47,
+     "mae_t_ha": 0.504,
+     "rmse_t_ha": 0.682,
+     "wape": 0.174,
+     "r2": 0.006
+    },
+    "random_forest[rain_local_first]": {
+     "n": 47,
+     "mae_t_ha": 0.559,
+     "rmse_t_ha": 0.722,
+     "wape": 0.193,
+     "r2": -0.114
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 47,
+     "mae_t_ha": 0.576,
+     "rmse_t_ha": 0.769,
+     "wape": 0.198,
+     "r2": -0.264
+    },
+    "ridge[rain_local_first+weather_archive]": {
+     "n": 47,
+     "mae_t_ha": 1.011,
+     "rmse_t_ha": 1.275,
+     "wape": 0.348,
+     "r2": -2.471
+    },
+    "random_forest[rain_local_first+weather_archive]": {
+     "n": 47,
+     "mae_t_ha": 0.588,
+     "rmse_t_ha": 0.754,
+     "wape": 0.203,
+     "r2": -0.214
+    },
+    "hist_gradient_boosting[rain_local_first+weather_archive]": {
+     "n": 47,
+     "mae_t_ha": 0.562,
+     "rmse_t_ha": 0.719,
+     "wape": 0.193,
+     "r2": -0.105
+    }
+   },
+   "baseline": "gov_median",
+   "selected": "ridge[rain_local_first]",
+   "best_candidate": "ridge[rain_local_first]",
+   "best_gain": 0.175,
+   "best_beats_baseline_prob": 0.968,
+   "gain_vs_baseline": 0.175,
+   "interval": {
+    "kind": "additive",
+    "lo": -0.722,
+    "hi": 0.806,
+    "nominal": 0.8,
+    "n": 47,
+    "crossfit_coverage": 0.787,
+    "median_width_t_ha": 1.55
+   },
+   "by_governorate": {
+    "aleppo": {
+     "n": 11,
+     "mae_t_ha": 0.567,
+     "rmse_t_ha": 0.655,
+     "wape": 0.189,
+     "r2": 0.087
+    },
+    "hama": {
+     "n": 11,
+     "mae_t_ha": 0.516,
+     "rmse_t_ha": 0.691,
+     "wape": 0.173,
+     "r2": 0.398
+    },
+    "hasakah": {
+     "n": 11,
+     "mae_t_ha": 0.399,
+     "rmse_t_ha": 0.502,
+     "wape": 0.136,
+     "r2": 0.136
+    },
+    "suwayda": {
+     "n": 3,
+     "mae_t_ha": 0.952,
+     "rmse_t_ha": 1.069,
+     "wape": 0.436,
+     "r2": -1.32
+    },
+    "tartus": {
+     "n": 11,
+     "mae_t_ha": 0.385,
+     "rmse_t_ha": 0.554,
+     "wape": 0.133,
+     "r2": -1.009
+    }
+   },
+   "status": "evaluated_model",
+   "artifact": "yield_admin_wheat_irrigated.joblib"
+  },
+  {
+   "crop": "barley",
+   "regime": "rainfed",
+   "available": true,
+   "n": 42,
+   "years": [
+    2011,
+    2012,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "governorates": 4,
+   "mean_t_ha": 0.68,
+   "rain_source_share": {
+    "moa_gauge": 0.81,
+    "station_mean": 0.1,
+    "gridded_weather_estimate_bias_adjusted": 0.1
+   },
+   "loyo": {
+    "gov_median": {
+     "n": 42,
+     "mae_t_ha": 0.392,
+     "rmse_t_ha": 0.486,
+     "wape": 0.579,
+     "r2": -0.017,
+     "direction_accuracy": null
+    },
+    "ridge[rain_local_first]": {
+     "n": 42,
+     "mae_t_ha": 0.414,
+     "rmse_t_ha": 0.566,
+     "wape": 0.611,
+     "r2": -0.381,
+     "direction_accuracy": 0.5
+    },
+    "random_forest[rain_local_first]": {
+     "n": 42,
+     "mae_t_ha": 0.409,
+     "rmse_t_ha": 0.541,
+     "wape": 0.605,
+     "r2": -0.259,
+     "direction_accuracy": 0.684
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 42,
+     "mae_t_ha": 0.455,
+     "rmse_t_ha": 0.597,
+     "wape": 0.672,
+     "r2": -0.532,
+     "direction_accuracy": 0.605
+    },
+    "ridge[rain_local_first+weather_archive]": {
+     "n": 42,
+     "mae_t_ha": 0.594,
+     "rmse_t_ha": 0.91,
+     "wape": 0.877,
+     "r2": -2.568,
+     "direction_accuracy": 0.474
+    },
+    "random_forest[rain_local_first+weather_archive]": {
+     "n": 42,
+     "mae_t_ha": 0.447,
+     "rmse_t_ha": 0.557,
+     "wape": 0.661,
+     "r2": -0.335,
+     "direction_accuracy": 0.474
+    },
+    "hist_gradient_boosting[rain_local_first+weather_archive]": {
+     "n": 42,
+     "mae_t_ha": 0.494,
+     "rmse_t_ha": 0.608,
+     "wape": 0.73,
+     "r2": -0.59,
+     "direction_accuracy": 0.553
+    }
+   },
+   "logo": {
+    "gov_median": {
+     "n": 42,
+     "mae_t_ha": 0.416,
+     "rmse_t_ha": 0.509,
+     "wape": 0.615,
+     "r2": -0.113
+    },
+    "ridge[rain_local_first]": {
+     "n": 42,
+     "mae_t_ha": 0.814,
+     "rmse_t_ha": 1.081,
+     "wape": 1.202,
+     "r2": -4.031
+    },
+    "random_forest[rain_local_first]": {
+     "n": 42,
+     "mae_t_ha": 0.447,
+     "rmse_t_ha": 0.527,
+     "wape": 0.66,
+     "r2": -0.198
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 42,
+     "mae_t_ha": 0.478,
+     "rmse_t_ha": 0.546,
+     "wape": 0.706,
+     "r2": -0.283
+    },
+    "ridge[rain_local_first+weather_archive]": {
+     "n": 42,
+     "mae_t_ha": 3.924,
+     "rmse_t_ha": 13.652,
+     "wape": 5.799,
+     "r2": -801.332
+    },
+    "random_forest[rain_local_first+weather_archive]": {
+     "n": 42,
+     "mae_t_ha": 0.498,
+     "rmse_t_ha": 0.598,
+     "wape": 0.736,
+     "r2": -0.538
+    },
+    "hist_gradient_boosting[rain_local_first+weather_archive]": {
+     "n": 42,
+     "mae_t_ha": 0.51,
+     "rmse_t_ha": 0.645,
+     "wape": 0.754,
+     "r2": -0.791
+    }
+   },
+   "baseline": "gov_median",
+   "selected": "gov_median",
+   "best_candidate": "gov_median",
+   "best_gain": 0.0,
+   "best_beats_baseline_prob": null,
+   "gain_vs_baseline": 0.0,
+   "interval": {
+    "kind": "additive",
+    "lo": -0.616,
+    "hi": 0.593,
+    "nominal": 0.8,
+    "n": 42,
+    "crossfit_coverage": 0.762,
+    "median_width_t_ha": 1.16
+   },
+   "by_governorate": {
+    "aleppo": {
+     "n": 11,
+     "mae_t_ha": 0.35,
+     "rmse_t_ha": 0.45,
+     "wape": 0.499,
+     "r2": -0.046
+    },
+    "hama": {
+     "n": 11,
+     "mae_t_ha": 0.318,
+     "rmse_t_ha": 0.364,
+     "wape": 0.421,
+     "r2": -0.382
+    },
+    "hasakah": {
+     "n": 9,
+     "mae_t_ha": 0.599,
+     "rmse_t_ha": 0.723,
+     "wape": 0.685,
+     "r2": -0.079
+    },
+    "suwayda": {
+     "n": 11,
+     "mae_t_ha": 0.337,
+     "rmse_t_ha": 0.375,
+     "wape": 0.82,
+     "r2": -0.51
+    }
+   },
+   "status": "baseline_only",
+   "artifact": null
+  },
+  {
+   "crop": "barley",
+   "regime": "irrigated",
+   "available": true,
+   "n": 32,
+   "years": [
+    2011,
+    2012,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "governorates": 3,
+   "mean_t_ha": 2.13,
+   "rain_source_share": {
+    "moa_gauge": 0.81,
+    "station_mean": 0.12,
+    "gridded_weather_estimate_bias_adjusted": 0.06
+   },
+   "loyo": {
+    "gov_median": {
+     "n": 32,
+     "mae_t_ha": 0.484,
+     "rmse_t_ha": 0.597,
+     "wape": 0.227,
+     "r2": -0.207,
+     "direction_accuracy": null
+    },
+    "ridge[rain_local_first]": {
+     "n": 32,
+     "mae_t_ha": 0.445,
+     "rmse_t_ha": 0.595,
+     "wape": 0.209,
+     "r2": -0.199,
+     "direction_accuracy": 0.6
+    },
+    "random_forest[rain_local_first]": {
+     "n": 32,
+     "mae_t_ha": 0.462,
+     "rmse_t_ha": 0.613,
+     "wape": 0.217,
+     "r2": -0.273,
+     "direction_accuracy": 0.467
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 32,
+     "mae_t_ha": 0.473,
+     "rmse_t_ha": 0.652,
+     "wape": 0.223,
+     "r2": -0.443,
+     "direction_accuracy": 0.467
+    }
+   },
+   "logo": {
+    "gov_median": {
+     "n": 32,
+     "mae_t_ha": 0.402,
+     "rmse_t_ha": 0.543,
+     "wape": 0.189,
+     "r2": -0.001
+    },
+    "ridge[rain_local_first]": {
+     "n": 32,
+     "mae_t_ha": 27.145,
+     "rmse_t_ha": 45.015,
+     "wape": 12.768,
+     "r2": -6866.935
+    },
+    "random_forest[rain_local_first]": {
+     "n": 32,
+     "mae_t_ha": 0.453,
+     "rmse_t_ha": 0.588,
+     "wape": 0.213,
+     "r2": -0.173
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 32,
+     "mae_t_ha": 0.458,
+     "rmse_t_ha": 0.642,
+     "wape": 0.216,
+     "r2": -0.396
+    }
+   },
+   "baseline": "gov_median",
+   "selected": "gov_median",
+   "best_candidate": "ridge[rain_local_first]",
+   "best_gain": 0.081,
+   "best_beats_baseline_prob": null,
+   "gain_vs_baseline": 0.0,
+   "interval": {
+    "kind": "additive",
+    "lo": -0.743,
+    "hi": 0.822,
+    "nominal": 0.8,
+    "n": 32,
+    "crossfit_coverage": 0.75,
+    "median_width_t_ha": 1.57
+   },
+   "by_governorate": {
+    "aleppo": {
+     "n": 10,
+     "mae_t_ha": 0.513,
+     "rmse_t_ha": 0.607,
+     "wape": 0.243,
+     "r2": -0.161
+    },
+    "hama": {
+     "n": 11,
+     "mae_t_ha": 0.63,
+     "rmse_t_ha": 0.738,
+     "wape": 0.324,
+     "r2": -0.381
+    },
+    "hasakah": {
+     "n": 11,
+     "mae_t_ha": 0.31,
+     "rmse_t_ha": 0.396,
+     "wape": 0.133,
+     "r2": -0.54
+    }
+   },
+   "status": "baseline_only",
+   "artifact": null
+  },
+  {
+   "crop": "maize",
+   "regime": "irrigated",
+   "available": true,
+   "n": 31,
+   "years": [
+    2011,
+    2012,
+    2015,
+    2016,
+    2017,
+    2018,
+    2020,
+    2021,
+    2022,
+    2023
+   ],
+   "governorates": 4,
+   "mean_t_ha": 3.9,
+   "rain_source_share": {
+    "moa_gauge": 0.77,
+    "station_mean": 0.16,
+    "gridded_weather_estimate_bias_adjusted": 0.06
+   },
+   "loyo": {
+    "gov_median": {
+     "n": 31,
+     "mae_t_ha": 1.204,
+     "rmse_t_ha": 1.972,
+     "wape": 0.309,
+     "r2": -0.501,
+     "direction_accuracy": null
+    },
+    "ridge[rain_local_first]": {
+     "n": 31,
+     "mae_t_ha": 1.187,
+     "rmse_t_ha": 1.823,
+     "wape": 0.304,
+     "r2": -0.283,
+     "direction_accuracy": 0.5
+    },
+    "random_forest[rain_local_first]": {
+     "n": 31,
+     "mae_t_ha": 1.284,
+     "rmse_t_ha": 1.972,
+     "wape": 0.329,
+     "r2": -0.502,
+     "direction_accuracy": 0.3
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 31,
+     "mae_t_ha": 1.442,
+     "rmse_t_ha": 2.108,
+     "wape": 0.37,
+     "r2": -0.716,
+     "direction_accuracy": 0.4
+    }
+   },
+   "logo": {
+    "gov_median": {
+     "n": 31,
+     "mae_t_ha": 1.266,
+     "rmse_t_ha": 1.792,
+     "wape": 0.325,
+     "r2": -0.239
+    },
+    "ridge[rain_local_first]": {
+     "n": 31,
+     "mae_t_ha": 1.179,
+     "rmse_t_ha": 1.752,
+     "wape": 0.302,
+     "r2": -0.184
+    },
+    "random_forest[rain_local_first]": {
+     "n": 31,
+     "mae_t_ha": 1.195,
+     "rmse_t_ha": 1.866,
+     "wape": 0.307,
+     "r2": -0.344
+    },
+    "hist_gradient_boosting[rain_local_first]": {
+     "n": 31,
+     "mae_t_ha": 1.406,
+     "rmse_t_ha": 2.047,
+     "wape": 0.361,
+     "r2": -0.617
+    }
+   },
+   "baseline": "gov_median",
+   "selected": "gov_median",
+   "best_candidate": "ridge[rain_local_first]",
+   "best_gain": 0.014,
+   "best_beats_baseline_prob": null,
+   "gain_vs_baseline": 0.0,
+   "interval": {
+    "kind": "additive",
+    "lo": -1.167,
+    "hi": 2.47,
+    "nominal": 0.8,
+    "n": 31,
+    "crossfit_coverage": 0.742,
+    "median_width_t_ha": 3.53
+   },
+   "by_governorate": {
+    "aleppo": {
+     "n": 10,
+     "mae_t_ha": 1.187,
+     "rmse_t_ha": 1.471,
+     "wape": 0.252,
+     "r2": -0.116
+    },
+    "hama": {
+     "n": 10,
+     "mae_t_ha": 0.504,
+     "rmse_t_ha": 0.695,
+     "wape": 0.153,
+     "r2": -0.196
+    },
+    "hasakah": {
+     "n": 3,
+     "mae_t_ha": 5.007,
+     "rmse_t_ha": 5.31,
+     "wape": 1.254,
+     "r2": -1.25
+    },
+    "tartus": {
+     "n": 8,
+     "mae_t_ha": 0.676,
+     "rmse_t_ha": 1.088,
+     "wape": 0.188,
+     "r2": -0.139
+    }
+   },
+   "status": "baseline_only",
+   "artifact": null
+  },
+  {
+   "crop": "cotton",
+   "regime": "irrigated",
+   "available": false,
+   "n": 18,
+   "status": "collecting_data"
+  }
+ ]
+}

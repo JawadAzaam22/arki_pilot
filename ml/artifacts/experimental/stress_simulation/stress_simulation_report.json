@@ -1,0 +1,301 @@
+{
+ "state": "candidate_rejected",
+ "experiment": "stress_rule_proxy",
+ "label_type": "simulated_rule_proxy",
+ "n_real": 0,
+ "inference_enabled": false,
+ "runtime_registry": false,
+ "production_stress_artifact_touched": false,
+ "data": {
+  "source_sha256": {
+   "hasakah": {
+    "weather": "73098923b93754f481c5d1944ff60f8539360a15600e7ab8ca0ed49c60d01e51",
+    "soil_moisture": "f53d0b1caf46a3c7a613202acbf66b6b083cf62b44d1c4073f16affd26ae9a62"
+   },
+   "aleppo": {
+    "weather": "d2bf47e77378f2be9450a80c2e31e5b157a740e5e81f07d234beb2728230591c",
+    "soil_moisture": "d81219f12fc91206c1a2f1acd8e7d3d009c7183a25a0f89f96de426db0d4d8a6"
+   },
+   "hama": {
+    "weather": "35244553aa229416d04f69e8a4f1d65fe8c5ac0dd20b41b54325aca2f32e4670",
+    "soil_moisture": "e1d6f97fda43b55a70a71cf776e0abaddaa23df25da82cf50f3b884096661cae"
+   },
+   "suwayda": {
+    "weather": "fe02cff52b0b3a4bc8f7357834a651878520478d400c265b9e42add71810f049",
+    "soil_moisture": "66afde8ce56841a2b8b1e33afa081b2265d5ed2c43353d9b078f6da5e5068ef2"
+   },
+   "tartus": {
+    "weather": "81ad7c7c07bd1e605ce969bf23e4280ed2e6acdd13db3711dc2c5d6bad394351",
+    "soil_moisture": "698f6089c23d3d9679974b3a493c49ca9074783b7fc8a22a91999d36bbe17ff5"
+   }
+  },
+  "n_rule_overlap_days_excluded": 4273,
+  "n_samples": 25827,
+  "class_counts": {
+   "none": 16039,
+   "water": 7348,
+   "heat": 2149,
+   "frost": 291
+  }
+ },
+ "source": "UTC Open-Meteo ERA5 daily weather + ERA5-Land soil-moisture reanalysis",
+ "source_scope": "five operational governorates; not field-level observations",
+ "label_provenance": "Existing stress rules only: Ks < 1.0, at least 2 heat-threshold days in the last 5, or any frost-threshold day in the last 3. Overlapping signals are excluded; labels are rule-derived proxies, not independent diagnoses.",
+ "feature_policy": "Features end on the day before the proxy label. NDVI, NDMI, VHI, VCI, ASIS, forecast data, and user-reported labels are not used.",
+ "soil_assumption": "Fixed loam profile for the existing FAO-style balance; no field soil measurements.",
+ "features": [
+  "crop",
+  "stage",
+  "ks_lag1",
+  "dr_frac_lag1",
+  "tmax_mean5_lag1",
+  "hot_days5_lag1",
+  "tmin_min3_lag1",
+  "rain7_lag1"
+ ],
+ "classes": [
+  "none",
+  "water",
+  "heat",
+  "frost"
+ ],
+ "validation": "leave-one-governorate-out spatial holdout; no random split",
+ "seed": 42,
+ "model": "RandomForestClassifier (300 trees, min_samples_leaf=5, balanced_subsample)",
+ "metrics": {
+  "model": {
+   "accuracy": 0.9683,
+   "balanced_accuracy": 0.9339,
+   "macro_f1": 0.8966,
+   "per_class": {
+    "none": {
+     "precision": 0.9893288763178195,
+     "recall": 0.9595361306814639,
+     "f1-score": 0.974204779237221,
+     "support": 16039.0
+    },
+    "water": {
+     "precision": 0.9942669942669943,
+     "recall": 0.9912901469787697,
+     "f1-score": 0.9927763391031756,
+     "support": 7348.0
+    },
+    "heat": {
+     "precision": 0.8089368258859785,
+     "recall": 0.9771986970684039,
+     "f1-score": 0.8851422550052687,
+     "support": 2149.0
+    },
+    "frost": {
+     "precision": 0.673352435530086,
+     "recall": 0.8075601374570447,
+     "f1-score": 0.734375,
+     "support": 291.0
+    },
+    "accuracy": 0.9683277190537035,
+    "macro avg": {
+     "precision": 0.8664712830002195,
+     "recall": 0.9338962780464206,
+     "f1-score": 0.8966245933364163,
+     "support": 25827.0
+    },
+    "weighted avg": {
+     "precision": 0.9721636472956056,
+     "recall": 0.9683277190537035,
+     "f1-score": 0.9693756466071262,
+     "support": 25827.0
+    }
+   }
+  },
+  "previous_day_rule_baseline": {
+   "accuracy": 0.9691,
+   "balanced_accuracy": 0.9189,
+   "macro_f1": 0.9231,
+   "per_class": {
+    "none": {
+     "precision": 0.9682929826717463,
+     "recall": 0.9824802045015275,
+     "f1-score": 0.975335004487358,
+     "support": 16039.0
+    },
+    "water": {
+     "precision": 0.9847658979734452,
+     "recall": 0.9589003810560697,
+     "f1-score": 0.971661035647797,
+     "support": 7348.0
+    },
+    "heat": {
+     "precision": 0.944049312470365,
+     "recall": 0.9264774313634249,
+     "f1-score": 0.9351808360732738,
+     "support": 2149.0
+    },
+    "frost": {
+     "precision": 0.8131487889273357,
+     "recall": 0.8075601374570447,
+     "f1-score": 0.8103448275862069,
+     "support": 291.0
+    },
+    "accuracy": 0.9691408216207844,
+    "macro avg": {
+     "precision": 0.9275642455107231,
+     "recall": 0.9188545385945166,
+     "f1-score": 0.9231304259486589,
+     "support": 25827.0
+    },
+    "weighted avg": {
+     "precision": 0.9692143585185149,
+     "recall": 0.9691408216207844,
+     "f1-score": 0.9690896111999767,
+     "support": 25827.0
+    }
+   }
+  },
+  "majority_baseline": {
+   "accuracy": 0.621,
+   "balanced_accuracy": 0.25,
+   "macro_f1": 0.1916,
+   "per_class": {
+    "none": {
+     "precision": 0.6210167654005498,
+     "recall": 1.0,
+     "f1-score": 0.7662064682558639,
+     "support": 16039.0
+    },
+    "water": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1-score": 0.0,
+     "support": 7348.0
+    },
+    "heat": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1-score": 0.0,
+     "support": 2149.0
+    },
+    "frost": {
+     "precision": 0.0,
+     "recall": 0.0,
+     "f1-score": 0.0,
+     "support": 291.0
+    },
+    "accuracy": 0.6210167654005498,
+    "macro avg": {
+     "precision": 0.15525419135013746,
+     "recall": 0.25,
+     "f1-score": 0.19155161706396598,
+     "support": 25827.0
+    },
+    "weighted avg": {
+     "precision": 0.38566182290856155,
+     "recall": 0.6210167654005498,
+     "f1-score": 0.47582706254523566,
+     "support": 25827.0
+    }
+   }
+  },
+  "model_confusion_matrix": [
+   [
+    15390,
+    40,
+    495,
+    114
+   ],
+   [
+    63,
+    7284,
+    1,
+    0
+   ],
+   [
+    47,
+    2,
+    2100,
+    0
+   ],
+   [
+    56,
+    0,
+    0,
+    235
+   ]
+  ],
+  "baseline_confusion_matrix": [
+   [
+    15758,
+    109,
+    118,
+    54
+   ],
+   [
+    302,
+    7046,
+    0,
+    0
+   ],
+   [
+    158,
+    0,
+    1991,
+    0
+   ],
+   [
+    56,
+    0,
+    0,
+    235
+   ]
+  ],
+  "folds": {
+   "hasakah": {
+    "n_test": 4072,
+    "model_macro_f1": 0.8969,
+    "previous_day_rule_macro_f1": 0.9211,
+    "model_balanced_accuracy": 0.9546,
+    "previous_day_rule_balanced_accuracy": 0.9169
+   },
+   "aleppo": {
+    "n_test": 5902,
+    "model_macro_f1": 0.898,
+    "previous_day_rule_macro_f1": 0.9079,
+    "model_balanced_accuracy": 0.9164,
+    "previous_day_rule_balanced_accuracy": 0.9107
+   },
+   "hama": {
+    "n_test": 4131,
+    "model_macro_f1": 0.9357,
+    "previous_day_rule_macro_f1": 0.8971,
+    "model_balanced_accuracy": 0.9268,
+    "previous_day_rule_balanced_accuracy": 0.8908
+   },
+   "suwayda": {
+    "n_test": 5702,
+    "model_macro_f1": 0.8712,
+    "previous_day_rule_macro_f1": 0.8926,
+    "model_balanced_accuracy": 0.8929,
+    "previous_day_rule_balanced_accuracy": 0.8831
+   },
+   "tartus": {
+    "n_test": 6020,
+    "model_macro_f1": 0.4195,
+    "previous_day_rule_macro_f1": 0.4501,
+    "model_balanced_accuracy": 0.9239,
+    "previous_day_rule_balanced_accuracy": 0.8934
+   }
+  },
+  "spatial_gate_passed": true,
+  "beats_previous_day_baseline_by_minimum_gain": false
+ },
+ "candidate_gate": {
+  "minimum_macro_f1_gain": 0.05,
+  "requires_spatial_noninferiority": true,
+  "accepted": false
+ },
+ "model_artifact": null,
+ "limitations": [
+  "The target is generated by current rules, so scores measure rule imitation, not field diagnosis.",
+  "Reanalysis-derived labels and fixed planting/soil assumptions are not verified farm observations.",
+  "This experiment cannot change collecting_data or enable application inference."
+ ]
+}

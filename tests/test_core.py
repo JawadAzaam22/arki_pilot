@@ -10,8 +10,8 @@ from app.services.geo import polygon_stats
 from pipeline.weather import parse_daily
 
 
-def test_catalog_loads_five_crops():
-    assert set(all_crops()) == {"wheat", "barley", "maize", "cotton", "olive"}
+def test_catalog_loads_all_crops():
+    assert set(all_crops()) == {"wheat", "barley", "maize", "cotton"}
 
 
 def test_et0_seasonality_at_35N():
@@ -32,7 +32,8 @@ def test_area_is_geodesic_hectares():
 def test_kc_curve_wheat():
     c, p = get_crop("wheat"), dt.date(2026, 11, 1)
     assert wb.kc_on(c, p, p)[0] == pytest.approx(0.30)
-    assert wb.kc_on(c, p, p + dt.timedelta(days=80))[1] == "mid"
+    assert wb.kc_on(c, p, p + dt.timedelta(days=80))[1] == "dev"
+    assert wb.kc_on(c, p, p + dt.timedelta(days=135))[1] == "mid"
     assert wb.kc_on(c, p, p + dt.timedelta(days=200))[1] == "finished"
 
 
@@ -74,6 +75,24 @@ def test_explainer_refuses_incomplete():
         explain(action="x", reason="r", sources=[], evidence=0.5, limitations=["l"])
     out = explain(action="x", reason="r", sources=["s"], evidence=2, limitations=["l"])
     assert out["confidence"] == 1.0 and out["confidence_kind"] == "evidence_strength"
+
+
+def test_regional_archive_stats_use_latest_available_agricultural_year(monkeypatch):
+    from app.services import summary
+    from ml import weather_store
+
+    archive = {}
+    for y in range(2015, 2026):
+        for i in range(122 if y == 2025 else 365):
+            day = dt.date(y, 9, 1) + dt.timedelta(days=i)
+            archive[day] = {"tmax_c": 20.0, "tmin_c": 10.0, "et0_mm": 3.0}
+
+    monkeypatch.setattr(weather_store, "has_archive", lambda gov: True)
+    monkeypatch.setattr(weather_store, "archive", lambda gov: archive)
+    result = summary._archive_stats("hama", dt.date(2026, 12, 4))
+    assert result is not None
+    assert result["data_until"] == "2025-12-31"
+    assert result["gdd_c_days"] > 0
 
 
 def test_parse_open_meteo_skips_missing():

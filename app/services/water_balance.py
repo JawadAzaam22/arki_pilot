@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import datetime as dt
 from dataclasses import dataclass
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
-from .catalog import CropSpec
+if TYPE_CHECKING:
+    from .catalog import CropSpec
 
 
 SOIL_WATER = {

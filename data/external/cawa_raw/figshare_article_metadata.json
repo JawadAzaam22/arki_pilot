@@ -1,0 +1,187 @@
+﻿{
+    "files":  [
+                  {
+                      "id":  22914353,
+                      "name":  "CAWa_cropType.zip",
+                      "size":  4946546,
+                      "is_link_only":  false,
+                      "download_url":  "https://ndownloader.figshare.com/files/22914353",
+                      "supplied_md5":  "85fd6d224f750fe7f4b7205a35ec22f1",
+                      "computed_md5":  "85fd6d224f750fe7f4b7205a35ec22f1",
+                      "mimetype":  "application/zip"
+                  }
+              ],
+    "folder_structure":  {
+
+                         },
+    "authors":  [
+                    {
+                        "id":  7131584,
+                        "full_name":  "Ruben Remelgado",
+                        "first_name":  "Ruben",
+                        "last_name":  "Remelgado",
+                        "is_active":  true,
+                        "url_name":  "Ruben_Remelgado",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131587,
+                        "full_name":  "Sherzod Zaitov",
+                        "first_name":  "Sherzod",
+                        "last_name":  "Zaitov",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131589,
+                        "full_name":  "Shavkat Kenjabaev",
+                        "first_name":  "Shavkat",
+                        "last_name":  "Kenjabaev",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131590,
+                        "full_name":  "Galina Stulina",
+                        "first_name":  "Galina",
+                        "last_name":  "Stulina",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131592,
+                        "full_name":  "Murod Sultanov",
+                        "first_name":  "Murod",
+                        "last_name":  "Sultanov",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131597,
+                        "full_name":  "Mirzakhayot Ibrakhimov",
+                        "first_name":  "Mirzakhayot",
+                        "last_name":  "Ibrakhimov",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131599,
+                        "full_name":  "Mustakim Akhmedov",
+                        "first_name":  "Mustakim",
+                        "last_name":  "Akhmedov",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131600,
+                        "full_name":  "Victor Dukhovny",
+                        "first_name":  "Victor",
+                        "last_name":  "Dukhovny",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    },
+                    {
+                        "id":  7131602,
+                        "full_name":  "Christopher Conrad",
+                        "first_name":  "Christopher",
+                        "last_name":  "Conrad",
+                        "is_active":  false,
+                        "url_name":  "_",
+                        "orcid_id":  ""
+                    }
+                ],
+    "custom_fields":  [
+
+                      ],
+    "figshare_url":  "https://figshare.com/articles/dataset/A_Crop_Type_Dataset_for_Consistent_Land_Cover_Classification_in_Central_Asia_and_Beyond/12047478",
+    "download_disabled":  false,
+    "description":  "Land cover is a key variable in the context of climate change. In particular, crop type information is essential to understand the spatial distribution of water usage and anticipate the risk of water scarcity and the consequent danger of food insecurity. This applies to arid regions such as the Aral Sea Basin (ASB), Central Asia, where agriculture relies heavily on irrigation. Here, remote sensing is valuable to map crop types, but its quality depends on consistent ground-truth data. Yet, in the ASB, such data is missing. Addressing this issue, we collected thousands of polygons on crop types, 97.7% of which in Uzbekistan and the remaining in Tajikistan. We collected 8,196 samples between 2015 and 2018, 213 in 2011 and 26 in 2008. Our data compiles samples for 40 crop types and is dominated by “cotton” (40%) and “wheat”, (25%). These data were meticulously validated using expert knowledge and remote sensing data and relied on transferable, open-source workflows that will assure the consistency of future sampling campaigns.\u003cbr\u003e",
+    "funding":  null,
+    "funding_list":  [
+
+                     ],
+    "version":  2,
+    "status":  "public",
+    "size":  4946546,
+    "created_date":  "2020-06-05T12:30:29Z",
+    "modified_date":  "2020-06-05T12:30:30Z",
+    "is_public":  true,
+    "is_confidential":  false,
+    "is_metadata_record":  false,
+    "confidential_reason":  "",
+    "metadata_reason":  "",
+    "license":  {
+                    "value":  null,
+                    "name":  null,
+                    "url":  null
+                },
+    "tags":  [
+                 "Land Cover Change",
+                 "Agricultural Conditions",
+                 "Food security",
+                 "remote sensing data",
+                 "water scarcity impacts",
+                 "Geography",
+                 "Photogrammetry and Remote Sensing",
+                 "Agriculture, Land and Farm Management not elsewhere classified",
+                 "Land Use and Environmental Planning",
+                 "Environmental Management"
+             ],
+    "keywords":  [
+                     "Land Cover Change",
+                     "Agricultural Conditions",
+                     "Food security",
+                     "remote sensing data",
+                     "water scarcity impacts",
+                     "Geography",
+                     "Photogrammetry and Remote Sensing",
+                     "Agriculture, Land and Farm Management not elsewhere classified",
+                     "Land Use and Environmental Planning",
+                     "Environmental Management"
+                 ],
+    "categories":  [
+
+                   ],
+    "references":  [
+
+                   ],
+    "has_linked_file":  false,
+    "citation":  "Remelgado, Ruben; Zaitov, Sherzod; Kenjabaev, Shavkat; Stulina, Galina; Sultanov, Murod; Ibrakhimov, Mirzakhayot; et al. (2020). A crop type dataset for consistent land cover classification in Central Asia. figshare. Dataset. https://doi.org/10.6084/m9.figshare.12047478.v2",
+    "related_materials":  [
+
+                          ],
+    "is_embargoed":  false,
+    "embargo_date":  null,
+    "embargo_type":  "file",
+    "embargo_title":  "",
+    "embargo_reason":  "",
+    "embargo_options":  [
+
+                        ],
+    "id":  12047478,
+    "title":  "A crop type dataset for consistent land cover classification in Central Asia",
+    "doi":  "10.6084/m9.figshare.12047478.v2",
+    "handle":  "",
+    "url":  "https://api.figshare.com/v2/articles/12047478",
+    "published_date":  "2020-06-05T12:30:28Z",
+    "thumb":  "",
+    "defined_type":  3,
+    "defined_type_name":  "dataset",
+    "group_id":  null,
+    "url_private_api":  "https://api.figshare.com/v2/account/articles/12047478",
+    "url_public_api":  "https://api.figshare.com/v2/articles/12047478",
+    "url_private_html":  "https://figshare.com/account/articles/12047478",
+    "url_public_html":  "https://figshare.com/articles/dataset/A_Crop_Type_Dataset_for_Consistent_Land_Cover_Classification_in_Central_Asia_and_Beyond/12047478",
+    "timeline":  {
+
+                 },
+    "resource_title":  null,
+    "resource_doi":  null
+}

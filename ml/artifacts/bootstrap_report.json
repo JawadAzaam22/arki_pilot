@@ -1,0 +1,184 @@
+{
+ "version": "bootstrap-prior-v1",
+ "created": "2026-11-19T09:27:47+00:00",
+ "weather": {
+  "real_governorates": [],
+  "parametric_governorates": [
+   "hasakah",
+   "aleppo",
+   "hama",
+   "suwayda",
+   "tartus"
+  ]
+ },
+ "honesty": "Scores measure agreement with the knowledge-based simulator, NOT real field accuracy.",
+ "years": [
+  2018,
+  2023
+ ],
+ "n_simulated_seasons": 150,
+ "simulator_yield_sanity": {
+  "wheat_rainfed": {
+   "n": 19,
+   "median": 2.07,
+   "share_in_plausible_range": 0.95
+  },
+  "wheat_irrigated": {
+   "n": 11,
+   "median": 3.4,
+   "share_in_plausible_range": 0.64
+  },
+  "barley_rainfed": {
+   "n": 13,
+   "median": 1.71,
+   "share_in_plausible_range": 0.69
+  },
+  "barley_irrigated": {
+   "n": 17,
+   "median": 2.25,
+   "share_in_plausible_range": 0.71
+  },
+  "maize_irrigated": {
+   "n": 30,
+   "median": 6.69,
+   "share_in_plausible_range": 1.0
+  },
+  "cotton_irrigated": {
+   "n": 30,
+   "median": 2.85,
+   "share_in_plausible_range": 0.97
+  },
+  "olive_rainfed": {
+   "n": 19,
+   "median": 0.74,
+   "share_in_plausible_range": 0.79
+  },
+  "olive_irrigated": {
+   "n": 11,
+   "median": 2.93,
+   "share_in_plausible_range": 1.0
+  }
+ },
+ "dtw_leave_one_governorate_out": {
+  "hasakah": {
+   "observed_until_end_of_month_2": {
+    "n": 36,
+    "top1": 0.528,
+    "top1_cereals_merged": 0.694
+   },
+   "observed_until_end_of_month_4": {
+    "n": 36,
+    "top1": 0.583,
+    "top1_cereals_merged": 0.694
+   },
+   "observed_until_end_of_month_8": {
+    "n": 30,
+    "top1": 0.767,
+    "top1_cereals_merged": 0.933
+   }
+  },
+  "aleppo": {
+   "observed_until_end_of_month_2": {
+    "n": 36,
+    "top1": 0.5,
+    "top1_cereals_merged": 0.639
+   },
+   "observed_until_end_of_month_4": {
+    "n": 36,
+    "top1": 0.611,
+    "top1_cereals_merged": 0.722
+   },
+   "observed_until_end_of_month_8": {
+    "n": 30,
+    "top1": 0.833,
+    "top1_cereals_merged": 0.933
+   }
+  },
+  "hama": {
+   "observed_until_end_of_month_2": {
+    "n": 36,
+    "top1": 0.444,
+    "top1_cereals_merged": 0.694
+   },
+   "observed_until_end_of_month_4": {
+    "n": 36,
+    "top1": 0.556,
+    "top1_cereals_merged": 0.778
+   },
+   "observed_until_end_of_month_8": {
+    "n": 33,
+    "top1": 0.727,
+    "top1_cereals_merged": 0.909
+   }
+  },
+  "suwayda": {
+   "observed_until_end_of_month_2": {
+    "n": 36,
+    "top1": 0.472,
+    "top1_cereals_merged": 0.667
+   },
+   "observed_until_end_of_month_4": {
+    "n": 36,
+    "top1": 0.472,
+    "top1_cereals_merged": 0.667
+   },
+   "observed_until_end_of_month_8": {
+    "n": 28,
+    "top1": 0.714,
+    "top1_cereals_merged": 0.929
+   }
+  },
+  "tartus": {
+   "observed_until_end_of_month_2": {
+    "n": 36,
+    "top1": 0.5,
+    "top1_cereals_merged": 0.694
+   },
+   "observed_until_end_of_month_4": {
+    "n": 36,
+    "top1": 0.583,
+    "top1_cereals_merged": 0.778
+   },
+   "observed_until_end_of_month_8": {
+    "n": 29,
+    "top1": 0.862,
+    "top1_cereals_merged": 0.931
+   }
+  }
+ },
+ "yield": {
+  "loyo": {
+   "rmse_t_ha": 0.849,
+   "mape": 0.208,
+   "rmse_t_ha_full_season": 0.927,
+   "r2": 0.834
+  },
+  "logo_unseen_governorate": {
+   "rmse_t_ha": 0.836,
+   "mape": 0.225,
+   "rmse_t_ha_full_season": 0.889,
+   "r2": 0.839
+  },
+  "backend": "xgboost"
+ },
+ "stress": {
+  "year_grouped_cv": {
+   "accuracy": 0.917,
+   "macro_f1": 0.885,
+   "log_loss": 0.35,
+   "class_share": {
+    "none": 0.642,
+    "water": 0.128,
+    "heat": 0.139,
+    "frost": 0.091
+   }
+  }
+ },
+ "soil_moisture": {
+  "loyo": {
+   "rmse_physics_only_m3m3": 0.022,
+   "rmse_with_ml_m3m3": 0.016
+  }
+ },
+ "seconds": 183
+}

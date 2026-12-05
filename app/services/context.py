@@ -43,7 +43,8 @@ def load_context(db: Session, farm_id: int, today: Optional[dt.date] = None) -> 
     crop = get_crop(season.crop) if season else None
     start = (season.planting_date if season and season.planting_date else today - dt.timedelta(days=120))
     start = start - dt.timedelta(days=5)
-    q = lambda m, col: db.scalars(select(m).where(m.farm_id == farm_id, col >= start).order_by(col)).all()  # noqa: E731
+    def q(model, column):
+        return db.scalars(select(model).where(model.farm_id == farm_id, column >= start).order_by(column)).all()
     return FarmContext(
         db=db, farm=farm, today=today, season=season, crop=crop,
         weather=q(WeatherDaily, WeatherDaily.day),

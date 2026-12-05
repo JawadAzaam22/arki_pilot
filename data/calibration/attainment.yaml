@@ -1,0 +1,387 @@
+source: MoA statistical abstracts/chapters 2011-2023 (data/external/moa_crops_gov_2011_2023.csv;
+  SOURCES.csv S12, S17)
+generated_by: scripts/calibrate_from_moa.py
+shrinkage_K: 3.0
+min_area_ha:
+  rainfed: 3000
+  irrigated: 500
+caveat: Describes achieved farm yields (conflict years, droughts, possible estimates
+  in Hasakah/Raqqa/Deir ez-Zor), not agronomic potential.
+factors:
+  wheat:
+    rainfed:
+      hasakah:
+        factor: 0.889
+        n: 8
+        actual_median_t_ha: 1.076
+        model_uncalibrated_t_ha: 1.15
+        pooled_ratio: 0.766
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2023
+      aleppo:
+        factor: 0.766
+        n: 10
+        actual_median_t_ha: 0.988
+        model_uncalibrated_t_ha: 1.29
+        pooled_ratio: 0.766
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      hama:
+        factor: 0.853
+        n: 10
+        actual_median_t_ha: 1.002
+        model_uncalibrated_t_ha: 1.14
+        pooled_ratio: 0.766
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      suwayda:
+        factor: 0.518
+        n: 10
+        actual_median_t_ha: 0.501
+        model_uncalibrated_t_ha: 1.13
+        pooled_ratio: 0.766
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      tartus:
+        factor: 0.449
+        n: 10
+        actual_median_t_ha: 1.032
+        model_uncalibrated_t_ha: 2.92
+        pooled_ratio: 0.766
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+    irrigated:
+      hasakah:
+        factor: 0.663
+        n: 10
+        actual_median_t_ha: 2.913
+        model_uncalibrated_t_ha: 4.37
+        pooled_ratio: 0.65
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      aleppo:
+        factor: 0.674
+        n: 10
+        actual_median_t_ha: 2.978
+        model_uncalibrated_t_ha: 4.37
+        pooled_ratio: 0.65
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      hama:
+        factor: 0.648
+        n: 10
+        actual_median_t_ha: 2.797
+        model_uncalibrated_t_ha: 4.32
+        pooled_ratio: 0.65
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      suwayda:
+        factor: 0.582
+        n: 3
+        actual_median_t_ha: 2.25
+        model_uncalibrated_t_ha: 4.37
+        pooled_ratio: 0.65
+        years:
+        - 2021
+        - 2022
+        - 2023
+      tartus:
+        factor: 0.65
+        n: 10
+        actual_median_t_ha: 2.84
+        model_uncalibrated_t_ha: 4.37
+        pooled_ratio: 0.65
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+  barley:
+    rainfed:
+      hasakah:
+        factor: 0.734
+        n: 8
+        actual_median_t_ha: 0.866
+        model_uncalibrated_t_ha: 1.11
+        pooled_ratio: 0.612
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2023
+      aleppo:
+        factor: 0.576
+        n: 10
+        actual_median_t_ha: 0.672
+        model_uncalibrated_t_ha: 1.19
+        pooled_ratio: 0.612
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      hama:
+        factor: 0.649
+        n: 10
+        actual_median_t_ha: 0.884
+        model_uncalibrated_t_ha: 1.34
+        pooled_ratio: 0.612
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      suwayda:
+        factor: 0.342
+        n: 10
+        actual_median_t_ha: 0.267
+        model_uncalibrated_t_ha: 1.02
+        pooled_ratio: 0.612
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+    irrigated:
+      hasakah:
+        factor: 0.851
+        n: 10
+        actual_median_t_ha: 2.124
+        model_uncalibrated_t_ha: 2.41
+        pooled_ratio: 0.751
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      aleppo:
+        factor: 0.751
+        n: 10
+        actual_median_t_ha: 2.072
+        model_uncalibrated_t_ha: 2.76
+        pooled_ratio: 0.751
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      hama:
+        factor: 0.66
+        n: 10
+        actual_median_t_ha: 2.176
+        model_uncalibrated_t_ha: 3.44
+        pooled_ratio: 0.751
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+  maize:
+    irrigated:
+      hasakah:
+        factor: 0.34
+        n: 3
+        actual_median_t_ha: 1.5
+        model_uncalibrated_t_ha: 5.9
+        pooled_ratio: 0.425
+        years:
+        - 2011
+        - 2022
+        - 2023
+      aleppo:
+        factor: 0.677
+        n: 10
+        actual_median_t_ha: 4.458
+        model_uncalibrated_t_ha: 5.92
+        pooled_ratio: 0.425
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      hama:
+        factor: 0.459
+        n: 10
+        actual_median_t_ha: 3.014
+        model_uncalibrated_t_ha: 6.43
+        pooled_ratio: 0.425
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      tartus:
+        factor: 0.393
+        n: 8
+        actual_median_t_ha: 3.229
+        model_uncalibrated_t_ha: 8.47
+        pooled_ratio: 0.425
+        years:
+        - 2011
+        - 2012
+        - 2016
+        - 2017
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+  cotton:
+    irrigated:
+      hasakah:
+        factor: 1.124
+        n: 10
+        actual_median_t_ha: 3.515
+        model_uncalibrated_t_ha: 3.05
+        pooled_ratio: 1.027
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2016
+        - 2017
+        - 2018
+        - 2020
+        - 2021
+        - 2022
+        - 2023
+      aleppo:
+        factor: 0.943
+        n: 6
+        actual_median_t_ha: 2.749
+        model_uncalibrated_t_ha: 3.05
+        pooled_ratio: 1.027
+        years:
+        - 2011
+        - 2012
+        - 2015
+        - 2018
+        - 2020
+        - 2022

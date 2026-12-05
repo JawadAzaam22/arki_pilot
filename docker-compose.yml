@@ -1,35 +1,91 @@
 services:
   db:
     image: postgis/postgis:16-3.4
-    environment: {POSTGRES_USER: agripilot, POSTGRES_PASSWORD: agripilot, POSTGRES_DB: agripilot}
-    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-agripilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-agripilot}
     volumes: [pg_data:/var/lib/postgresql/data]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U agripilot"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agripilot} -d ${POSTGRES_DB:-agripilot}"]
       interval: 5s
       retries: 10
+    restart: unless-stopped
+    read_only: false
+    shm_size: "256m"
 
   api:
+    init: true
     build: .
     environment:
-      DATABASE_URL: postgresql://agripilot:agripilot@db:5432/agripilot
-      CORS_ORIGINS: http://localhost:8501
-      DEVICE_API_KEY: ${DEVICE_API_KEY:-dev-device-key-change-me}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-agripilot}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-agripilot}
+      CORS_ORIGINS: http://localhost:8000
+      DEVICE_API_KEY: ${DEVICE_API_KEY:?Set DEVICE_API_KEY in .env}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      APP_ENV: production
+      AGRIPILOT_ARTIFACTS: /app/ml/artifacts
     ports: ["8000:8000"]
+    volumes:
+      - type: bind
+        source: ./data/external
+        target: /app/data/external
+        read_only: true
+      - type: bind
+        source: ./data/processed
+        target: /app/data/processed
+        read_only: true
+      - type: bind
+        source: ./ml/artifacts
+        target: /app/ml/artifacts
+        read_only: true
     depends_on: {db: {condition: service_healthy}}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: "2G"}
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 
-  ui:
-    build: {context: ., dockerfile: frontend/Dockerfile}
-    environment: {API_URL: "http://api:8000"}
-    ports: ["8501:8501"]
-    depends_on: [api]
-
-  pipeline:            # docker compose run --rm pipeline weather
-    build: .
+  pipeline:
+    build: {context: ., dockerfile: Dockerfile.jobs}
     profiles: ["jobs"]
     environment:
-      DATABASE_URL: postgresql://agripilot:agripilot@db:5432/agripilot
+      DATABASE_URL: postgresql://${POSTGRES_USER:-agripilot}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-agripilot}
+      AGRIPILOT_ARTIFACTS: /tmp/agripilot-artifacts
+    volumes:
+      - type: bind
+        source: ./data/external
+        target: /app/data/external
+      - type: bind
+        source: ./data/processed
+        target: /app/data/processed
     entrypoint: ["python", "-m", "pipeline.run"]
+    depends_on: {db: {condition: service_healthy}}
+
+  ml:
+    build: {context: ., dockerfile: Dockerfile.jobs}
+    profiles: ["jobs"]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-agripilot}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-agripilot}
+      AGRIPILOT_ARTIFACTS: /tmp/agripilot-artifacts
+    volumes:
+      - type: bind
+        source: ./data/external
+        target: /app/data/external
+        read_only: true
+      - type: bind
+        source: ./data/processed
+        target: /app/data/processed
+        read_only: true
+    read_only: true
+    tmpfs: [/tmp]
+    entrypoint: ["sh", "-c", "cmd=$$1; shift; exec python -m ml.$$cmd \"$$@\"", "--"]
     depends_on: {db: {condition: service_healthy}}
 
 volumes:

@@ -10,9 +10,6 @@ from rasterio.vrt import WarpedVRT
 from rasterio.warp import transform_geom
 
 
-# SCL classes rejected for vegetation-index calculations:
-# 0 no data, 1 saturated/defective, 3 cloud shadow, 7 unclassified,
-# 8 medium cloud, 9 high cloud, 10 cirrus, 11 snow/ice.
 INVALID_SCL = (0, 1, 3, 7, 8, 9, 10, 11)
 
 

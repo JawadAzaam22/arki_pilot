@@ -1,0 +1,113 @@
+{
+  "duplicate_yield_keys": 0,
+  "yield_arithmetic_mismatches": [
+    {
+      "year": 2011,
+      "gov": "tartus",
+      "crop": "maize",
+      "regime": "rf",
+      "reported_yield_kg_ha": 2784.0,
+      "calculated_yield_kg_ha": 2500.0,
+      "difference_kg_ha": -284.0,
+      "action": "retained; flagged for source review"
+    },
+    {
+      "year": 2012,
+      "gov": "tartus",
+      "crop": "maize",
+      "regime": "rf",
+      "reported_yield_kg_ha": 1765.0,
+      "calculated_yield_kg_ha": 1500.0,
+      "difference_kg_ha": -265.0,
+      "action": "retained; flagged for source review"
+    },
+    {
+      "year": 2015,
+      "gov": "hama",
+      "crop": "cotton",
+      "regime": "tot",
+      "reported_yield_kg_ha": 1667.0,
+      "calculated_yield_kg_ha": 1750.0,
+      "difference_kg_ha": 83.0,
+      "action": "retained; flagged for source review"
+    },
+    {
+      "year": 2015,
+      "gov": "hama",
+      "crop": "cotton",
+      "regime": "ir",
+      "reported_yield_kg_ha": 1667.0,
+      "calculated_yield_kg_ha": 1750.0,
+      "difference_kg_ha": 83.0,
+      "action": "retained; flagged for source review"
+    },
+    {
+      "year": 2022,
+      "gov": "hama",
+      "crop": "cotton",
+      "regime": "tot",
+      "reported_yield_kg_ha": 1300.0,
+      "calculated_yield_kg_ha": 1333.33,
+      "difference_kg_ha": 33.33,
+      "action": "retained; flagged for source review"
+    },
+    {
+      "year": 2022,
+      "gov": "hama",
+      "crop": "cotton",
+      "regime": "ir",
+      "reported_yield_kg_ha": 1300.0,
+      "calculated_yield_kg_ha": 1333.33,
+      "difference_kg_ha": 33.33,
+      "action": "retained; flagged for source review"
+    },
+    {
+      "year": 2023,
+      "gov": "tartus",
+      "crop": "maize",
+      "regime": "rf",
+      "reported_yield_kg_ha": 1450.0,
+      "calculated_yield_kg_ha": 2000.0,
+      "difference_kg_ha": 550.0,
+      "action": "retained; flagged for source review"
+    }
+  ],
+  "new_station_rows_pending_visual_review": 70,
+  "weather_legacy_timezone": "timezone=auto; model identity not stored in legacy raw files",
+  "soil_moisture_timezone": "UTC in downloader; verify same-day alignment before model-grade sensor fusion",
+  "land_use_unit_note": "hectares inferred from source table scale; must be checked against original PDF header",
+  "canonical_by_variable": {
+    "tmax_c": 45655,
+    "tmin_c": 45655,
+    "rain_mm": 45655,
+    "et0_mm": 45655,
+    "sm_0_7": 20090,
+    "sm_7_28": 20090,
+    "sm_28_100": 20090,
+    "area": 713,
+    "yield": 701,
+    "production": 701,
+    "rainfall_station": 323,
+    "rainfall": 120,
+    "forests": 5,
+    "meadows_pastures": 5,
+    "rocky_sandy_non_arable": 5,
+    "rivers_lakes": 5,
+    "buildings_public_utilities": 5,
+    "non_arable_total": 5,
+    "uncultivated_arable": 5,
+    "cultivated_arable": 5,
+    "arable_total": 5,
+    "total_area": 5,
+    "rainfed_trees": 5,
+    "rainfed_crops": 5,
+    "irrigated_trees": 5,
+    "irrigated_crops": 5,
+    "non_irrigated_total": 5,
+    "irrigated_total": 5,
+    "actually_planted_land": 5,
+    "fallow_land": 5,
+    "total_cultivated_land": 5
+  },
+  "out_of_scope_governorates_in_materialized_layers": []
+}

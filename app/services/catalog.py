@@ -58,6 +58,7 @@ class CropSpec(BaseModel):
     max_yield_t_ha: float
     planting_months: list[int] = []
     notes: str = ""
+    eligibility: Optional[dict] = None
 
     @model_validator(mode="after")
     def _check(self):

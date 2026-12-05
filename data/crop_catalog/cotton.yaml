@@ -12,6 +12,11 @@ heat_threshold_c: 36
 frost_threshold_c: 0
 rainfed_min_mm: 600
 irrigation_required: true
-max_yield_t_ha: 4.0
+max_yield_t_ha: 5.0  # S18 variety trials 4.3-5.0 t seed cotton/ha
 planting_months: [4, 5]
 notes: "الإنتاج هنا قطن بذرة (seed cotton)."
+
+eligibility:
+  basis: "تقدير مبدئي: القطن مروي فقط؛ الممارسة الفعلية الحالية تحتاج إحصاءات من الجهات الزراعية"
+  rainfed: {suitable: [], marginal: []}
+  irrigated: {suitable: [2, 3], marginal: [1, 4, 5]}
