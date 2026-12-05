@@ -175,7 +175,7 @@ def test_eligibility_warning_is_shown_but_never_blocks(client):
     assert c["details"]["eligibility"]["status"] == "not_recommended" and any("غير موصى به" in x for x in c["limitations"])
 
 
-def test_plan_endpoint_future_planting_and_blocks(client):
+def test_plan_endpoint_future_planting_and_blocks(client, yield_admin_stub):
     fid = _farm(client, False)
     d = str(dt.date.today() + dt.timedelta(days=90))
     r = client.get(f"/farms/{fid}/plan", params={"crop": "wheat", "planting_date": d})

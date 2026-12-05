@@ -4,6 +4,7 @@ import pytest
 
 from data_hub.build import load_yield_input, yield_arithmetic_mismatches
 from data_hub.ingest import ingest_csv
+from tests.fixtures.local_data import requires_local_yield_data
 
 
 def test_csv_ingestion_preserves_provenance_and_flags_missing_values(tmp_path):
@@ -29,6 +30,8 @@ def test_strict_mode_writes_no_output_when_invalid(tmp_path):
     assert not (tmp_path / "out/bad.jsonl").exists()
 
 
+@pytest.mark.integration
+@requires_local_yield_data
 def test_yield_arithmetic_mismatches_remain_flagged_for_review():
     rows = yield_arithmetic_mismatches(load_yield_input())
     keys = {(row["year"], row["gov"], row["crop"], row["regime"]) for row in rows}

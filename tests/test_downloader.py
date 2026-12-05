@@ -20,6 +20,7 @@ def _daily_json(start: str, end: str) -> dict:
 @pytest.fixture
 def mock_api(monkeypatch, tmp_path):
     monkeypatch.setenv("AGRIPILOT_WEATHER_DIR", str(tmp_path))
+    monkeypatch.setattr(DS, "centroids", lambda: {g: (35.0, 37.0) for g in DS.APP_GOVS})
     monkeypatch.setattr(DS.time, "sleep", lambda s: None)
     state = {"calls": 0, "mode": "ok", "params": []}
 
@@ -87,7 +88,7 @@ def test_only_five_in_scope_governorates_can_be_downloaded(mock_api):
         DS.fetch_all(2016, 2016, soil_moisture=False, govs=["daraa"])
 
 
-def test_unknown_governorate_is_rejected():
+def test_unknown_governorate_is_rejected(centroids_stub):
     with pytest.raises(ValueError):
         DS.fetch_all(govs=["atlantis"])
 
@@ -120,7 +121,7 @@ def test_old_rows_without_et0_are_downloaded_again(mock_api, tmp_path):
     assert weather_store.inspect("hama")["et0_missing"] == 0
 
 
-def test_provider_returning_only_nulls_raises_a_clear_error_and_saves_nothing(monkeypatch, tmp_path):
+def test_provider_returning_only_nulls_raises_a_clear_error_and_saves_nothing(monkeypatch, tmp_path, centroids_stub):
     monkeypatch.setenv("AGRIPILOT_WEATHER_DIR", str(tmp_path))
     monkeypatch.setattr(DS.time, "sleep", lambda s: None)
 

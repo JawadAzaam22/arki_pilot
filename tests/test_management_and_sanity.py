@@ -31,6 +31,9 @@ def _known_gap(msg):
     raise KnownGap(msg)
 
 
+if pytest is not None:
+    pytestmark = pytest.mark.usefixtures("yield_admin_stub")
+
 NOV15 = dt.date(2026, 11, 15)
 SEMI_ARID = ("hasakah", "aleppo", "hama", "suwayda")
 RANGES = yaml.safe_load((Path(__file__).resolve().parents[1] / "data/external/published_ranges.yaml").read_text())

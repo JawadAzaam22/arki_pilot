@@ -1,13 +1,17 @@
 import datetime as dt
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
 from ml import planner, scope, yield_admin
+from tests.fixtures.local_data import requires_local_yield_admin_data
 
 client = TestClient(app)
 
 
+@pytest.mark.integration
+@requires_local_yield_admin_data
 def test_observations_are_observed_only_and_labelled():
     d = yield_admin.observations()
     assert (d["y"] > 0).all() and d["y"].notna().all()
@@ -16,6 +20,8 @@ def test_observations_are_observed_only_and_labelled():
     assert not ((d["crop"] == "cotton") & (d["gov"] == "hama") & d["year"].isin([2015, 2022])).any()
 
 
+@pytest.mark.integration
+@requires_local_yield_admin_data
 def test_baseline_is_kept_unless_candidate_wins_robustly():
     r = yield_admin.evaluate("wheat", "rainfed")
     assert r["available"] and r["selected"] in r["loyo"]
@@ -29,6 +35,8 @@ def test_baseline_is_kept_unless_candidate_wins_robustly():
     assert iv["kind"] in ("additive", "ratio") and iv["crossfit_coverage"] > 0.6
 
 
+@pytest.mark.integration
+@requires_local_yield_admin_data
 def test_plan_interval_comes_from_real_data(monkeypatch):
     p = planner.plan_season(gov="hama", crop_key="wheat", soil="clay_loam", irrigated=False, planting=dt.date(2026, 11, 20))
     assert p["basis"]["interval_source"] == "moa-loyo" and p["basis"]["weather_source"] == "open-meteo-archive"
@@ -37,7 +45,7 @@ def test_plan_interval_comes_from_real_data(monkeypatch):
     assert a["yield_lo"] < a["yield_t_ha"] < a["yield_hi"]
 
 
-def test_plan_refuses_without_weather_archive(monkeypatch, tmp_path):
+def test_plan_refuses_without_weather_archive(monkeypatch, tmp_path, yield_admin_stub):
     monkeypatch.setenv("AGRIPILOT_WEATHER_DIR", str(tmp_path))
     r = client.post("/farms", json={"name": "x", "geometry": {"type": "Polygon", "coordinates": [[[36.5, 36.2], [36.51, 36.2], [36.51, 36.21], [36.5, 36.21], [36.5, 36.2]]]},
                                     "is_irrigated": False, "governorate": "hama", "soil_texture": "loam", "soil_notes": []})
@@ -46,7 +54,7 @@ def test_plan_refuses_without_weather_archive(monkeypatch, tmp_path):
     assert r.status_code == 424 and r.json()["detail"]["code"] == "weather_archive_missing"
 
 
-def test_scope_has_no_simulator_and_reports_model_states():
+def test_scope_has_no_simulator_and_reports_model_states(centroids_stub):
     comp = scope.components()
     assert all(c["basis"] != "simulator" for c in comp["components"])
     states = {c["key"]: c.get("state") for c in comp["components"] if c["basis"] == "ml"}
@@ -73,7 +81,7 @@ def test_suggest_crops_and_boundary_parse_endpoints():
     assert client.post("/farms/meta/parse-boundary", json={"text": "not json", "filename": "x.geojson"}).status_code == 422
 
 
-def test_every_plan_is_logged_once_and_harvest_links_back():
+def test_every_plan_is_logged_once_and_harvest_links_back(yield_admin_stub):
     from sqlalchemy import select
 
     from app.db import SessionLocal

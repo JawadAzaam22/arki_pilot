@@ -91,7 +91,7 @@ def test_regional_moisture_uses_only_past_information_for_features():
     assert t.attrs["temporal_alignment_verified"] is False
 
 
-def test_pipeline_status_is_json_serialisable():
+def test_pipeline_status_is_json_serialisable(centroids_stub):
     from ml.model_status import all_models
     json.dumps(all_models(), default=str)
 

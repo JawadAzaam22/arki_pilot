@@ -8,4 +8,5 @@ ignore = ["B008"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["integration: requires local-only datasets that are intentionally absent from CI"]
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`:DeprecationWarning"]

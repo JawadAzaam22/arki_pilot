@@ -9,6 +9,8 @@ from pipeline import soilgrids
 
 PLANT = dt.date(2026, 11, 15)
 
+pytestmark = pytest.mark.usefixtures("yield_admin_stub")
+
 
 def _plan(gov="hasakah", crop="wheat", soil="clay_loam", irrigated=False, planting=PLANT):
     return planner.plan_season(gov=gov, crop_key=crop, soil=soil, irrigated=irrigated, planting=planting)
