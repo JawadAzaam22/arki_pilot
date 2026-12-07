@@ -8,9 +8,7 @@ basis:  real      fitted and validated on observed official statistics
 from __future__ import annotations
 
 from . import weather_store, yield_admin
-from .data_sources import centroids
-
-APP_GOVS = ("hasakah", "aleppo", "hama", "suwayda", "tartus")
+from .data_sources import APP_GOVS, centroids
 
 
 def components() -> dict:

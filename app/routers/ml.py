@@ -86,6 +86,15 @@ def retrain(x_device_key: str = Header(default="")):
     return pipeline.run_all()
 
 
+def anomaly_day_of_year(day) -> int:
+    """Day of year on the 365-day calendar used in training (ml.weather_anomaly._doy): Feb 29 is folded away in leap years."""
+    import calendar
+    doy = day.timetuple().tm_yday
+    if calendar.isleap(day.year) and day.month > 2:
+        doy -= 1
+    return min(doy, 365)
+
+
 @router.post("/experimental/weather-anomaly")
 def weather_anomaly_predict(payload: AnomalyInput):
     """Run an isolated external weather-anomaly artifact. This is an anomaly score, never crop damage probability."""
@@ -104,12 +113,12 @@ def weather_anomaly_predict(payload: AnomalyInput):
                 "prediction": None, "limitation": "No governorate anomaly artifact is available.", "artifact_loaded": False,
                 "scope": "environmental_experiment"}
     try:
-        bundle = joblib.load(artifact)
         day = dt.date.fromisoformat(payload.day)
-        doy = day.timetuple().tm_yday
-        if day.strftime("%m-%d") > "02-29" and not dt.datetime(day.year, 3, 1).is_leap():
-            doy -= 1
-        doy = min(doy, 365)
+    except ValueError as exc:
+        raise HTTPException(422, f"تاريخ غير صالح (استخدم YYYY-MM-DD): {payload.day}") from exc
+    try:
+        bundle = joblib.load(artifact)
+        doy = anomaly_day_of_year(day)
         features = np.array([[payload.tmax_c, payload.tmin_c, np.log1p(payload.rain_mm), payload.et0_mm]], dtype=float)
         normalized = (features - bundle["centers"][doy - 1]) / bundle["scales"][doy - 1]
         score = float(bundle["model"].score_samples(normalized)[0])

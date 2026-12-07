@@ -312,6 +312,6 @@ def refresh_satellite(farm_id: int, db: Session = Depends(get_db)):
     from pipeline.sentinel_pc import refresh_farm_sat
     try:
         n = refresh_farm_sat(db, farm)
-    except (OSError, ValueError) as e:
+    except Exception as e:  # pystac_client.APIError is not an OSError; every upstream failure is a 502
         raise HTTPException(502, f"تعذّر جلب مشاهد Sentinel-2: {e}") from e
     return {"ok": True, "rows": n, "source": "sentinel-2-pc"}

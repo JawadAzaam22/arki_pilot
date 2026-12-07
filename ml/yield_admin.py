@@ -21,7 +21,7 @@ import numpy as np
 import pandas as pd
 
 from .common import ARTIFACTS, EXTERNAL
-from .scope import APP_GOVS
+from .data_sources import APP_GOVS
 
 warnings.filterwarnings("ignore", category=UserWarning)
 
