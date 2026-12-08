@@ -45,6 +45,13 @@ function Reliability({ rep }) {
 
 export default function About() {
   const { t, lang, gov, num } = useI18n();
+  const cawaLabel = (k) => {
+    if (!k) return "—";
+    const key = `cawa_${k.replaceAll("-", "_")}`;
+    const label = t(key);
+    return label === key ? k : label;
+  };
+  const countryLabel = (c) => (c && c.toLowerCase() !== "tajikistan" ? c : t("tajikistan"));
   const scope = useAsync(() => api.scope(), []);
   const rep = useAsync(() => api.yieldReport(), []);
   const data = useAsync(() => api.dataStatus(), []);
@@ -130,7 +137,7 @@ export default function About() {
             <p className="cap">{t("ml_moisture_hint")}</p>
             <button className="btn sec sm" disabled={running === "moisture"} onClick={runMoisture}>{t("inspect_real_input")}</button>
             {moistureResult && <div className="inset">
-              {moistureResult.prediction ? <><b>{t("ml_moisture_estimate")}: {moistureResult.prediction.estimate.toFixed(5)} m³/m³</b><p className="cap">{moistureResult.prediction.input_source}</p></> : <p className="cap">{moistureResult.limitation}</p>}
+              {moistureResult.prediction ? <><b>{t("ml_moisture_estimate")}: {moistureResult.prediction.estimate.toFixed(5)} {t("m3")}/{t("m3")}</b><p className="cap">{moistureResult.prediction.input_source}</p></> : <p className="cap">{moistureResult.limitation}</p>}
             </div>}
           </div>
 
@@ -139,7 +146,7 @@ export default function About() {
             <p className="cap">{t("ml_cawa_hint")}</p>
             <button className="btn sec sm" disabled={running === "cawa"} onClick={runCawa}>{t("run_real_tajik_sample")}</button>
             {cawaResult && <div className="inset">
-              {cawaResult.prediction?.class ? <><b>{t("ml_prediction")}: {cawaResult.prediction.class}</b><p className="cap">{t("ml_reference")}: {cawaResult.prediction.sample?.reference_class || "—"} · {cawaResult.prediction.sample?.country || "Tajikistan"}</p></> : <p className="cap">{cawaResult.limitation}</p>}
+              {cawaResult.prediction?.class ? <><b>{t("ml_prediction")}: {cawaLabel(cawaResult.prediction.class)}</b><p className="cap">{t("ml_reference")}: {cawaLabel(cawaResult.prediction.sample?.reference_class)} · {countryLabel(cawaResult.prediction.sample?.country)}</p></> : <p className="cap">{cawaResult.limitation}</p>}
             </div>}
           </div>
         </div>

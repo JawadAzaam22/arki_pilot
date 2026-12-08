@@ -21,6 +21,7 @@ export function I18nProvider({ children }) {
     const loc = lang === "ar" ? "ar-SY-u-nu-latn" : "en-GB";
     return {
       lang, setLang, expert, setExpert, t, dir: lang === "ar" ? "rtl" : "ltr",
+      list: (arr) => (arr || []).join(lang === "ar" ? "، " : ", "),
       crop: (k) => CROP[lang][k] ?? k, gov: (k) => GOV[lang][k] ?? k, soil: (k) => SOIL[lang][k] ?? k,
       soilHint: (k) => SOIL_HINT[lang][k] ?? "", feat: (k) => FEAT[lang][k] ?? k,
       stage: (k) => t(`stage_${k}`),

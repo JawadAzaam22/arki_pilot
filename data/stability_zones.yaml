@@ -3,11 +3,11 @@ status: draft_needs_agronomist_review
 # Sources: FAO country profile (fao.org/4/Y4732E) and GCSAR (gcsar.gov.sy). Rainfall limits of zones 3, 4 and 5 were
 # checked against those pages; limits of zones 1 and 2 are typical published values and are NOT verified here (verified: false).
 zones:
-  1: {name_ar: "المنطقة الأولى (الأمطار الغزيرة)", rain_mm_min: 600, rain_mm_max: null, verified: false}
-  2: {name_ar: "المنطقة الثانية", rain_mm_min: 350, rain_mm_max: 600, verified: false}
-  3: {name_ar: "المنطقة الثالثة", rain_mm_min: 250, rain_mm_max: 350, verified: true}
-  4: {name_ar: "المنطقة الرابعة (هامشية: شعير ورعي)", rain_mm_min: 200, rain_mm_max: 250, verified: true}
-  5: {name_ar: "المنطقة الخامسة (البادية والسهوب)", rain_mm_min: 0, rain_mm_max: 200, verified: true}
+  1: {name_ar: "المنطقة الأولى (الأمطار الغزيرة)", name_en: "Zone 1 (high rainfall)", rain_mm_min: 600, rain_mm_max: null, verified: false}
+  2: {name_ar: "المنطقة الثانية", name_en: "Zone 2", rain_mm_min: 350, rain_mm_max: 600, verified: false}
+  3: {name_ar: "المنطقة الثالثة", name_en: "Zone 3", rain_mm_min: 250, rain_mm_max: 350, verified: true}
+  4: {name_ar: "المنطقة الرابعة (هامشية: شعير ورعي)", name_en: "Zone 4 (marginal: barley and rangeland)", rain_mm_min: 200, rain_mm_max: 250, verified: true}
+  5: {name_ar: "المنطقة الخامسة (البادية والسهوب)", name_en: "Zone 5 (badia and steppe)", rain_mm_min: 0, rain_mm_max: 200, verified: true}
 
 # Governorate -> zones. `primary` is the zone of most of the governorate's farmland (derived from the annual rainfall in
 # regions.yaml); `others` are zones that cover parts of it. A single governorate spans several zones, so this table is coarse:

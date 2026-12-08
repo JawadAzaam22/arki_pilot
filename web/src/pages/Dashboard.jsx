@@ -69,7 +69,7 @@ function Context({ govs }) {
   return (
     <Card title={t("regional_title")} badge={<Integrity kind="est">{t("int_modeled")}</Integrity>}
       actions={<div className="row"><select className="sel" style={{ width: 160, height: 36 }} value={g} onChange={(e) => setG(e.target.value)}>{govs.map((x) => <option key={x} value={x}>{gov(x)}</option>)}</select>
-        <button className="btn sec sm" onClick={() => setOpen(!open)} aria-label="toggle"><ChevronDown size={16} style={{ transform: open ? "rotate(180deg)" : "none" }} /></button></div>}>
+        <button className="btn sec sm" onClick={() => setOpen(!open)} aria-label={t("toggle_section")}><ChevronDown size={16} style={{ transform: open ? "rotate(180deg)" : "none" }} /></button></div>}>
       {open && (ctx.loading ? <Loading /> : (
         <div className="grid g4">
           {cell(t("gdd"), a ? <><Ltr>{num(a.gdd_c_days, 0)}</Ltr> <small className="mut">°C·d</small></> : "—", a ? (a.gdd_vs_normal_pct != null ? `${a.gdd_vs_normal_pct > 0 ? "+" : ""}${a.gdd_vs_normal_pct}% ${t("vs_normal")}` : t("since_sep")) : t("needs_archive"))}
@@ -83,7 +83,7 @@ function Context({ govs }) {
 }
 
 export default function Dashboard() {
-  const { t, crop, gov, num } = useI18n();
+  const { t, crop, gov, num, list: joinList } = useI18n();
   const st = useAsync(async () => {
     const [farms, sums] = await Promise.all([api.farms(), api.summary()]);
     return { farms, sums: Object.fromEntries(sums.map((s) => [s.farm_id, s])) };
@@ -131,7 +131,7 @@ export default function Dashboard() {
           <div className="grid g4">
             <Kpi label={t("kpi_parcels")} icon={LayoutGrid} value={all.length} unit={t("parcels")} sub={<><Layers size={14} color="var(--success)" />{t("boundaries_ok")}</>} />
             <Kpi label={t("kpi_area")} icon={Ruler} value={num(k.area)} unit={t("ha")} sub={`${num(k.irr)} ${t("ha")} ${t("irrigated_short")} · ${num(k.rain)} ${t("ha")} ${t("rainfed_short")}`} />
-            <Kpi label={t("kpi_crops")} icon={Sprout} value={Object.keys(k.counts).length ? Object.entries(k.counts).map(([c, n]) => `${crop(c)} (${n})`).join("، ") : "—"} sub={k.unassigned > 0 ? `${all.filter((f) => !cropOf(f)).length} ${t("without_crop")}` : t("all_assigned")} />
+            <Kpi label={t("kpi_crops")} icon={Sprout} value={Object.keys(k.counts).length ? joinList(Object.entries(k.counts).map(([c, n]) => `${crop(c)} (${n})`)) : "—"} sub={k.unassigned > 0 ? `${all.filter((f) => !cropOf(f)).length} ${t("without_crop")}` : t("all_assigned")} />
             <Kpi label={t("kpi_cycle")} icon={Leaf} value={k.active} unit={t("active_cycles")} sub={<><b>{seasonLabel()}</b> · {k.planned} {t("planned_cycles")}</>} />
           </div>
 
@@ -152,7 +152,7 @@ export default function Dashboard() {
           <div className="row between">
             <div className="row"><h2 className="h-lg">{t("registered_lands")}</h2><span className="cap">· {list.length} {t("found")}</span></div>
             <div className="seg row" style={{ width: "auto" }}>
-              {[["grid", LayoutGrid], ["list", List], ["map", MapIcon]].map(([v, I]) => <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-label={v}><I size={16} /></button>)}
+              {[["grid", LayoutGrid], ["list", List], ["map", MapIcon]].map(([v, I]) => <button key={v} className={view === v ? "on" : ""} onClick={() => setView(v)} aria-label={t(`view_${v}`)}><I size={16} /></button>)}
             </div>
           </div>
 

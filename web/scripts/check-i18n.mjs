@@ -11,7 +11,9 @@ for (const f of files) {
   for (const m of s.matchAll(/"((?:m_|tab_|step\d|tag_|int_|needs_|model_|state_|basis_|lvl_|risk_|sc_|f_|el_|a_|fit_|ms_|rel_|stage_)[a-z0-9_]*)"/g)) used.add(m[1]);
 }
 const dyn = ["stage_ini", "stage_dev", "stage_mid", "stage_late", ...["rule_based", "collecting_data", "unavailable", "experimental_model", "evaluated_model"].map((x) => `state_${x}`), ...["real", "physics", "rules", "ml"].map((x) => `basis_${x}`),
-  ...["crop_classification", "stress", "soil_moisture_regional"].map((x) => `model_${x}`), "ms_ok", "ms_low", "ms_wet", "f_water", "f_cold", "f_heat", "f_soil", "el_risky", "el_not_recommended", "risk_low", "risk_medium", "risk_high", "lvl_critical", "lvl_important", "lvl_info"];
+  ...["crop_classification", "stress", "soil_moisture_regional"].map((x) => `model_${x}`), ...["grid", "list", "map"].map((x) => `view_${x}`), ...["additive", "ratio"].map((x) => `interval_${x}`),
+  ...["cotton", "wheat", "wheat_other", "wheat_rice", "wheat_maize", "orchard", "rice", "fallow"].map((x) => `cawa_${x}`),
+  "ms_ok", "ms_low", "ms_wet", "f_water", "f_cold", "f_heat", "f_soil", "el_risky", "el_not_recommended", "risk_low", "risk_medium", "risk_high", "lvl_critical", "lvl_important", "lvl_info"];
 dyn.forEach((k) => used.add(k));
 const miss = [];
 for (const k of used) for (const l of ["ar", "en"]) if (!(k in D[l])) miss.push(`${l}:${k}`);

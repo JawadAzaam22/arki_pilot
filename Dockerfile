@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM python:3.11-slim AS build
+FROM python:3.12-slim AS build
 
 ENV PIP_DEFAULT_TIMEOUT=300 \
     PIP_RETRIES=10
@@ -17,11 +17,11 @@ COPY web/ ./
 RUN npm run build
 
 
-FROM python:3.11-slim AS runtime
+FROM python:3.12-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PYTHONPATH=/install/lib/python3.11/site-packages \
+    PYTHONPATH=/install/lib/python3.12/site-packages \
     PATH=/install/bin:/usr/local/bin:/usr/bin:/bin
 
 COPY --from=build /install /install
@@ -32,6 +32,7 @@ COPY pipeline/ pipeline/
 COPY data_hub/ data_hub/
 COPY data/ data/
 COPY migrations/ migrations/
+COPY scripts/ scripts/
 COPY --from=web /web/dist/ web/dist/
 COPY alembic.ini ./
 

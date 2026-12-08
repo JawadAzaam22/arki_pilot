@@ -64,7 +64,7 @@ export default function MonitorTab({ farm, sum, onRefresh }) {
           <Card title={t("log_irrig")}>
             <div className="grid g2"><Field label={t("irr_date_l")}><input className="in" type="date" value={irr.day} onChange={(e) => setIrr({ ...irr, day: e.target.value })} /></Field>
               <Field label={t("amount_mm")}><input className="in" type="number" min="1" step="0.5" value={irr.mm} onChange={(e) => setIrr({ ...irr, mm: e.target.value })} /></Field></div>
-            {m3 > 0 && <div className="inset" style={{ margin: "12px 0" }}><Droplets size={14} /> {t("equiv_volume")}: <b><Ltr>{m3.toLocaleString()}</Ltr> m³</b> / {num(farm.area_ha, 1)} {t("ha")}</div>}
+            {m3 > 0 && <div className="inset" style={{ margin: "12px 0" }}><Droplets size={14} /> {t("equiv_volume")}: <b><Ltr>{m3.toLocaleString()}</Ltr> {t("m3")}</b> / {num(farm.area_ha, 1)} {t("ha")}</div>}
             <button className="btn" style={{ marginTop: 8 }} disabled={!irr.mm} onClick={() => run(() => api.logIrrigation(farm.id, { day: irr.day, mm: +irr.mm }))}><Save size={16} />{t("save_irrig")}</button>
           </Card>
           <Card title={t("record_harvest")} badge={<span className="chip gold">{t("ground_truth")}</span>}>

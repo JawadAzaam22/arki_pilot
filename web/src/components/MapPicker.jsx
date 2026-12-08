@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import L from "leaflet";
 import { CircleMarker, LayersControl, MapContainer, Marker, Polygon, Polyline, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
+import { useI18n } from "../i18n.jsx";
 
 const SAT = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const OSM = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
@@ -30,6 +31,7 @@ const dragIcon = L.divIcon({ className: "", html: '<div style="width:16px;height
 const lblIcon = (txt) => L.divIcon({ className: "", html: `<div class="seglabel">${txt}</div>`, iconSize: [0, 0] });
 
 export default function MapPicker({ vertices = [], onAdd, onMove, geometry, thumb = false, color = "#ffd54a", children }) {
+  const { t } = useI18n();
   const polys = useMemo(() => (geometry ? (geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates) : []), [geometry]);
   const pts = geometry ? flatRing(geometry) : vertices;
   const closed = vertices.length >= 3;
@@ -43,8 +45,8 @@ export default function MapPicker({ vertices = [], onAdd, onMove, geometry, thum
     <MapContainer center={[35.0, 38.0]} zoom={7} style={{ height: "100%", width: "100%" }} {...props}>
       {thumb ? <TileLayer url={SAT} /> : (
         <LayersControl position="topright">
-          <LayersControl.BaseLayer checked name="Satellite"><TileLayer attribution="Esri" url={SAT} /></LayersControl.BaseLayer>
-          <LayersControl.BaseLayer name="Street / Topo"><TileLayer attribution="© OpenStreetMap" url={OSM} /></LayersControl.BaseLayer>
+          <LayersControl.BaseLayer checked name={t("map_satellite")}><TileLayer attribution="Esri" url={SAT} /></LayersControl.BaseLayer>
+          <LayersControl.BaseLayer name={t("map_street")}><TileLayer attribution="© OpenStreetMap" url={OSM} /></LayersControl.BaseLayer>
         </LayersControl>
       )}
       {onAdd && <Clicks onAdd={onAdd} />}
@@ -53,7 +55,7 @@ export default function MapPicker({ vertices = [], onAdd, onMove, geometry, thum
       {vertices.map((v, i) => onMove
         ? <Marker key={i} position={[v[1], v[0]]} draggable icon={dragIcon} eventHandlers={{ dragend: (e) => { const p = e.target.getLatLng(); onMove(i, [p.lng, p.lat]); } }} />
         : <CircleMarker key={i} center={[v[1], v[0]]} radius={5} pathOptions={{ color: "#fff", fillColor: "#ffb300", fillOpacity: 1 }} />)}
-      {!thumb && segs.map((s, i) => <Marker key={`s${i}`} position={s.mid} icon={lblIcon(`${s.m.toFixed(1)} m`)} interactive={false} />)}
+      {!thumb && segs.map((s, i) => <Marker key={`s${i}`} position={s.mid} icon={lblIcon(`${s.m.toFixed(1)} ${t("meter")}`)} interactive={false} />)}
       {polys.map((p, i) => <Polygon key={i} positions={toLL(p[0])} pathOptions={{ color, weight: thumb ? 2.5 : 3, fillOpacity: 0.2 }} />)}
       <Fit points={pts} once />
       {children}

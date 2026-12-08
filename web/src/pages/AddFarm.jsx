@@ -59,7 +59,7 @@ function BoundaryStep({ value, onChange, onNext }) {
           <MapPicker vertices={ro ? [] : verts} geometry={ro ? value.geometry : undefined} onAdd={!closed && !ro ? (v) => setVerts((a) => [...a, v]) : undefined} onMove={!ro ? move : undefined} />
           {center && <div className="float tl row" style={{ flexWrap: "nowrap", gap: 10 }}><Navigation size={16} color="var(--primary)" />
             <span><span className="lbl-sm" style={{ display: "block" }}>{t("center_coord")}</span><Ltr mono>{dms(center[0], "N", "S")}, {dms(center[1], "E", "W")}</Ltr></span>
-            <button className="btn sec sm" aria-label="copy" onClick={() => navigator.clipboard?.writeText(`${center[0].toFixed(6)}, ${center[1].toFixed(6)}`)}><Copy size={14} /></button></div>}
+            <button className="btn sec sm" aria-label={t("copy_coord")} onClick={() => navigator.clipboard?.writeText(`${center[0].toFixed(6)}, ${center[1].toFixed(6)}`)}><Copy size={14} /></button></div>}
           <div className="float bl">
             <button className="btn sec sm" onClick={undo} disabled={!verts.length}><Undo2 size={15} />{t("undo")}</button>
             <button className="btn danger sm" onClick={clear} disabled={!verts.length && !value}><Trash2 size={15} />{t("clear")}</button>
@@ -85,8 +85,8 @@ function BoundaryStep({ value, onChange, onNext }) {
         {value && (
           <Card title={t("boundary_validated")} badge={<Integrity kind="obs">{t("verified_wgs84")}</Integrity>}>
             <div className="grid" style={{ gridTemplateColumns: "1fr 1fr" }}>
-              <div className="inset"><div className="lbl-sm">{t("calc_area")}</div><div className="h-lg"><Ltr>{num(value.area_ha, 2)}</Ltr> <small className="cap">{t("ha")}</small></div><div className="cap"><Ltr>≈ {num(value.area_ha * 10000, 0)} m²</Ltr></div></div>
-              <div className="inset"><div className="lbl-sm">{t("perimeter")}</div><div className="h-lg"><Ltr>{num(value.perimeter_m, 0)}</Ltr> <small className="cap">m</small></div><div className="cap">{value.segments} {t("segments")}</div></div>
+              <div className="inset"><div className="lbl-sm">{t("calc_area")}</div><div className="h-lg"><Ltr>{num(value.area_ha, 2)}</Ltr> <small className="cap">{t("ha")}</small></div><div className="cap"><Ltr>≈ {num(value.area_ha * 10000, 0)} {t("sqm")}</Ltr></div></div>
+              <div className="inset"><div className="lbl-sm">{t("perimeter")}</div><div className="h-lg"><Ltr>{num(value.perimeter_m, 0)}</Ltr> <small className="cap">{t("meter")}</small></div><div className="cap">{value.segments} {t("segments")}</div></div>
             </div>
             <Note tone="" icon={CheckCircle2}><b>{t("carto_rule")}</b> {t("carto_text")}</Note>
           </Card>
@@ -110,7 +110,7 @@ function BoundaryStep({ value, onChange, onNext }) {
 }
 
 export default function AddFarm() {
-  const { t, crop, gov, soil, soilHint, feat, lang } = useI18n();
+  const { t, crop, gov, soil, soilHint, feat, lang, list } = useI18n();
   const cat = useAsync(() => api.catalog(), []);
   const [step, setStep] = useState(0);
   const [b, setB] = useState(null);
@@ -192,10 +192,10 @@ export default function AddFarm() {
                   {r.score != null && <span className="chip exp">{t("int_rules")}</span>}
                 </div>))}</div>
               {selected && <div className="grid g2" style={{ marginTop: 16 }}>
-                <Field label={t("planting_date")} hint={`${t("months_usual")}: ${selected.planting_months.join("، ")}`}><input className="in" type="date" value={c.planting} onChange={(e) => setC({ ...c, planting: e.target.value })} /></Field>
+                <Field label={t("planting_date")} hint={`${t("months_usual")}: ${list(selected.planting_months)}`}><input className="in" type="date" value={c.planting} onChange={(e) => setC({ ...c, planting: e.target.value })} /></Field>
                 <Field label={t("seed_quantity")} hint={t("seed_quantity_hint")}>
                   <div className="row"><input className="in" type="number" min="0" step="0.1" value={c.seedQuantity} onChange={(e) => setC({ ...c, seedQuantity: e.target.value })} />
-                    <select className="sel" style={{ width: 110 }} value={c.seedUnit} onChange={(e) => setC({ ...c, seedUnit: e.target.value })}><option value="kg/ha">kg/ha</option><option value="kg">kg</option></select></div>
+                    <select className="sel" style={{ width: 110 }} value={c.seedUnit} onChange={(e) => setC({ ...c, seedUnit: e.target.value })}><option value="kg/ha">{t("kg_ha")}</option><option value="kg">{t("kg")}</option></select></div>
                 </Field>
               </div>}
               {msg && <div style={{ marginTop: 12 }}><Note tone={msg.tone}>{msg.text}</Note></div>}

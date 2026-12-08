@@ -80,7 +80,7 @@ export default function FarmPage({ id }) {
             <option value="">{t("choose")}</option>{fields.map((c) => <option key={c.key} value={c.key}>{crop(c.key)}</option>)}</select></Field>
           <Field label={t("planting_date")}><input className="in" type="date" value={sel.planting || ""} onChange={(e) => setSel({ ...sel, planting: e.target.value })} /></Field>
           <Field label={t("seed_quantity")}><div className="row"><input className="in" type="number" min="0" step="0.1" value={sel.seedQuantity || ""} onChange={(e) => setSel({ ...sel, seedQuantity: e.target.value })} />
-            <select className="sel" style={{ width: 110 }} value={sel.seedUnit || "kg/ha"} onChange={(e) => setSel({ ...sel, seedUnit: e.target.value })}><option value="kg/ha">kg/ha</option><option value="kg">kg</option></select></div></Field>
+            <select className="sel" style={{ width: 110 }} value={sel.seedUnit || "kg/ha"} onChange={(e) => setSel({ ...sel, seedUnit: e.target.value })}><option value="kg/ha">{t("kg_ha")}</option><option value="kg">{t("kg")}</option></select></div></Field>
           <Field label={t("season_cycle")}><div className="in row" style={{ background: "var(--muted)" }}><CalendarDays size={16} />{seasonLabel()}</div></Field>
           <button className="btn" disabled={!sel.crop || !sel.planting} onClick={() => (applied && sel.crop === applied.crop && sel.planting === applied.planting ? load() : setApplied({ ...sel }))}><RefreshCw size={16} />{t("recalc")}</button>
         </div></div>

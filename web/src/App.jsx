@@ -49,9 +49,9 @@ export default function App() {
             <div className="exp">
               <span style={{ lineHeight: 1.1 }}><b style={{ fontSize: 12 }}>{t("expert")}</b></span>
               <button className="sw" role="switch" aria-checked={expert} aria-label={t("expert")} onClick={() => setExpert(!expert)} />
-              <span className="cap" style={{ minWidth: 22 }}>{expert ? "ON" : "OFF"}</span>
+              <span className="cap" style={{ minWidth: 42, textAlign: "center" }}>{expert ? t("expert_on") : t("expert_off")}</span>
             </div>
-            <div className="langsw" role="group" aria-label="language">
+            <div className="langsw" role="group" aria-label={t("lang_switch")}>
               <button className={lang === "en" ? "on" : ""} onClick={() => setLang("en")}>EN</button>
               <button className={lang === "ar" ? "on" : ""} onClick={() => setLang("ar")}>عربي</button>
             </div>

@@ -3,9 +3,10 @@ import calendar
 import datetime as dt
 import math
 import random
+import sys
 from pathlib import Path
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
@@ -23,7 +24,7 @@ from app.models import (
     WeatherDaily,
     YieldRecord,
 )
-from app.services.catalog import get_crop, get_region
+from app.services.catalog import all_crops, get_crop, get_region
 from app.services.crop_check import expected_ndvi
 from app.services.et0 import hargreaves_et0
 from app.services.geo import polygon_stats
@@ -31,10 +32,57 @@ from app.services.geo import polygon_stats
 MONTH_RAIN_SHARE = [0.18, 0.15, 0.13, 0.07, 0.03, 0.0, 0.0, 0.0, 0.01, 0.05, 0.14, 0.20]
 
 EXAMPLES = (
-    {"name": "DEMO-01 | قمح | حماة", "governorate": "hama", "crop": "wheat", "soil": "clay_loam", "irrigated": False},
-    {"name": "DEMO-02 | شعير | حلب", "governorate": "aleppo", "crop": "barley", "soil": "loam", "irrigated": False},
-    {"name": "DEMO-03 | قطن | الحسكة", "governorate": "hasakah", "crop": "cotton", "soil": "clay_loam", "irrigated": True},
-    {"name": "DEMO-04 | ذرة | السويداء", "governorate": "suwayda", "crop": "maize", "soil": "loam", "irrigated": True},
+    {
+        "name": "DEMO-01 | قمح | حماة",
+        "governorate": "hama",
+        "crop": "wheat",
+        "soil": "clay_loam",
+        "irrigated": False,
+        "points": (
+            (35.1696371, 36.7095585),
+            (35.1665594, 36.7076397),
+            (35.1665501, 36.7077195),
+            (35.1666548, 36.7096762),
+        ),
+    },
+    {
+        "name": "DEMO-02 | شعير | حلب",
+        "governorate": "aleppo",
+        "crop": "barley",
+        "soil": "loam",
+        "irrigated": False,
+        "points": (
+            (36.1483030, 37.1233727),
+            (36.1482837, 37.1239313),
+            (36.1492568, 37.1239259),
+            (36.1493715, 37.1233070),
+        ),
+    },
+    {
+        "name": "DEMO-03 | قطن | الحسكة",
+        "governorate": "hasakah",
+        "crop": "cotton",
+        "soil": "clay_loam",
+        "irrigated": True,
+        "points": (
+            (36.5824925, 40.6822057),
+            (36.5817468, 40.6839153),
+            (36.5845217, 40.6844303),
+            (36.5849179, 40.6828431),
+        ),
+    },
+    {
+        "name": "DEMO-04 | ذرة | السويداء",
+        "governorate": "suwayda",
+        "crop": "maize",
+        "soil": "loam",
+        "irrigated": True,
+        "points": (
+            (32.7618066, 36.5495801),
+            (32.7608725, 36.5497414),
+            (32.7610781, 36.5461358),
+        ),
+    },
 )
 
 DELETE_ORDER = (
@@ -84,17 +132,17 @@ def _weather_values(seed: int, region: dict, latitude: float, day: dt.date) -> t
     return tmax, tmin, rain, hargreaves_et0(tmax, tmin, latitude, day)
 
 
-def _geometry(latitude: float, longitude: float) -> dict:
-    delta = 0.003
+def _geometry(points: list[tuple[float, float]] | tuple[tuple[float, float], ...]) -> dict:
+    """Build a closed GeoJSON Polygon from 3 or more (lat, lon) coordinates."""
+    ring = [[float(lon), float(lat)] for lat, lon in points]
+    if len(ring) >= 2 and ring[0] == ring[-1]:
+        ring = ring[:-1]
+    if len(ring) < 3:
+        raise ValueError(f"A polygon requires at least 3 distinct points, got {len(ring)}.")
+    ring.append(list(ring[0]))
     return {
         "type": "Polygon",
-        "coordinates": [[
-            [longitude - delta, latitude - delta],
-            [longitude + delta, latitude - delta],
-            [longitude + delta, latitude + delta],
-            [longitude - delta, latitude + delta],
-            [longitude - delta, latitude - delta],
-        ]],
+        "coordinates": [ring],
     }
 
 
@@ -154,8 +202,7 @@ def reset_and_seed(db: Session, today: dt.date | None = None) -> None:
     db.flush()
 
     for index, example in enumerate(EXAMPLES, start=1):
-        region = get_region(example["governorate"])
-        geometry = _geometry(region["lat"], region["lon"])
+        geometry = _geometry(example["points"])
         stats = polygon_stats(geometry)
         farm = Farm(
             name=example["name"],
@@ -176,27 +223,85 @@ def reset_and_seed(db: Session, today: dt.date | None = None) -> None:
     db.flush()
 
 
-def _check_database_target() -> None:
-    url = make_url(settings.database_url)
-    expected = (ROOT / "agripilot.db").resolve()
-    actual = Path(url.database).resolve() if url.get_backend_name() == "sqlite" and url.database else None
-    if actual != expected:
-        raise RuntimeError(f"Refusing to reset database outside the project SQLite file: expected {expected.name}")
+def _check_database_target(allow_remote: bool = False, database_url: str | None = None) -> str:
+    """Return a short description of the target database, refusing unsafe targets.
+
+    The project SQLite file is always allowed. Non-SQLite targets (the Docker
+    PostgreSQL/PostGIS service) are only allowed when the caller opts in with
+    ``--allow-remote``; this keeps an accidental ``--reset`` from wiping an
+    unrelated database.
+    """
+    url = make_url(database_url or settings.database_url)
+    if url.get_backend_name() == "sqlite":
+        expected = (ROOT / "agripilot.db").resolve()
+        actual = Path(url.database).resolve() if url.database else None
+        if actual != expected:
+            raise RuntimeError(f"Refusing to reset database outside the project SQLite file: expected {expected.name}")
+        return expected.name
+    if not allow_remote:
+        raise RuntimeError(
+            "Refusing to reset a non-SQLite database. Re-run with --allow-remote "
+            "to target the Docker/PostgreSQL instance on purpose."
+        )
+    return f"{url.get_backend_name()}://{url.host or ''}:{url.port or ''}/{url.database or ''}"
+
+
+def describe_records(db: Session) -> tuple[list[tuple[int, str, str, str]], int]:
+    """Return ``(farm_id, farm_name, crop, status)`` rows and the count of retired crops.
+
+    A retired crop is one that no longer exists in the current project crop
+    catalog (for example ``olive``, which was removed with the tree crops).
+    """
+    supported = set(all_crops())
+    seasons: dict[int, CropSeason] = {}
+    for season in db.scalars(select(CropSeason).order_by(CropSeason.id)):
+        seasons[season.farm_id] = season
+    rows: list[tuple[int, str, str, str]] = []
+    retired = 0
+    for farm in db.scalars(select(Farm).order_by(Farm.id)):
+        season = seasons.get(farm.id)
+        crop = season.crop if season else "-"
+        status = season.status if season else "-"
+        if season and crop not in supported:
+            retired += 1
+        rows.append((farm.id, farm.name, crop, status))
+    return rows, retired
+
+
+def _print_report(db: Session) -> int:
+    supported = set(all_crops())
+    rows, retired = describe_records(db)
+    for farm_id, name, crop, status in rows:
+        mark = "  <-- retired/unknown crop" if crop != "-" and crop not in supported else ""
+        print(f"{farm_id:>3} | {name} | {crop} | {status}{mark}")
+    print(f"Farms: {len(rows)} | retired/unknown crops: {retired}")
+    return retired
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Replace the project SQLite data with ordered synthetic demo farms.")
+    parser = argparse.ArgumentParser(description="Inspect or replace the project data with ordered synthetic demo farms.")
     parser.add_argument("--reset", action="store_true", help="Delete all existing app records before creating demo farms.")
+    parser.add_argument("--check", action="store_true", help="Only list farms/crops and flag retired crops such as olive; never resets rows.")
+    parser.add_argument("--allow-remote", action="store_true",
+                        help="Permit a non-SQLite target such as the Docker PostgreSQL database.")
     args = parser.parse_args()
-    if not args.reset:
-        parser.error("Pass --reset to explicitly replace all application data.")
+    if not args.reset and not args.check:
+        parser.error("Pass --check to inspect, or --reset to explicitly replace all application data.")
 
-    _check_database_target()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    target = _check_database_target(allow_remote=args.allow_remote)
     init_db()
+    if args.check:
+        with SessionLocal() as db:
+            retired = _print_report(db)
+        sys.exit(1 if retired else 0)
+
     with SessionLocal.begin() as db:
         reset_and_seed(db)
 
-    print(f"Seeded {len(EXAMPLES)} ordered synthetic demo farms in agripilot.db.")
+    print(f"Seeded {len(EXAMPLES)} ordered synthetic demo farms in {target}.")
     print("Demo weather, satellite, and sensor records are marked synthetic-demo and are not training labels.")
 
 

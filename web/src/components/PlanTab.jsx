@@ -12,20 +12,20 @@ const ADV = {
   late_sowing: ["risk", Timer, "tag_planting"], seed_rate: ["green", Sprout, "tag_seed"], harvest: ["gold", Tractor, "tag_harvest"], rainfed_note: ["water", Cloud, "tag_irrigation"],
 };
 
-function adviceText(t, date, a) {
+function adviceText(t, date, a, lang) {
   const p = { ...a.params };
   for (const k of ["start", "end"]) if (p[k]) p[k] = date(p[k]);
   if (p.date) p.date = date(p.date, { day: "numeric", month: "long", year: "numeric" });
   if (p.stage) p.stage = t(`stage_${p.stage}`);
   if (p.share != null) p.pct = `${Math.round(p.share * 100)}%`;
-  if (p.months) p.months = p.months.join(", ");
+  if (p.months) p.months = p.months.join(lang === "ar" ? "، " : ", ");
   if (p.status) p.dir = t(p.status === "below_optimum" ? "a_seed_below" : "a_seed_above");
   for (const k of ["mm", "p10", "p90", "supplemental_mm"]) if (p[k] != null) p[k] = Math.round(p[k]);
   return t(`a_${a.code}`, p);
 }
 
 export function SetupCard({ onDone }) {
-  const { t } = useI18n();
+  const { t, gov } = useI18n();
   const [job, setJob] = useState(null);
   useEffect(() => {
     if (!job?.running) return;
@@ -35,7 +35,7 @@ export function SetupCard({ onDone }) {
   const start = async () => { await api.startWeather(); setJob((await api.dataStatus()).job); };
   return (
     <Card className="empty"><Cloud size={44} color="var(--water)" /><h2 className="h-lg">{t("setup_title")}</h2><p className="mut" style={{ maxWidth: 560 }}>{t("setup_text")}</p>
-      {job?.running ? <div className="row"><div className="spin" /><span>{t("downloading")} {job.done}/{job.total || "…"} {job.step?.replace("weather:", "")}</span></div>
+      {job?.running ? <div className="row"><div className="spin" /><span>{t("downloading")} {job.done}/{job.total || "…"} {job.step?.startsWith("weather:") ? gov(job.step.slice(8)) : job.step}</span></div>
         : <button className="btn lg" onClick={start}><Download size={18} />{t("setup_btn")}</button>}
       {job?.error && <Note tone="dng">{job.error}</Note>}
       <p className="cap mono">python -m ml.pipeline weather</p></Card>
@@ -43,9 +43,30 @@ export function SetupCard({ onDone }) {
 }
 
 export default function PlanTab({ data, farm, sat }) {
-  const { t, num, date, crop, gov, expert, lang } = useI18n();
+  const { t, num, date, crop, gov, expert, lang, list } = useI18n();
   const [sc, setSc] = useState("average");
   const pl = data.plan, y = pl.yield, avg = pl.scenarios.average, s = pl.scenarios[sc];
+  // Backend warnings are Arabic; in English rebuild the same warning set from structured plan data.
+  const warningNotes = lang === "ar" ? data.warnings : (() => {
+    const out = [];
+    const c = crop(pl.inputs.crop);
+    if (!pl.season.planting_window_ok)
+      out.push(t("w_planting_window", { crop: c, months: list(pl.season.usual_planting_months) }));
+    const el = data.eligibility;
+    if (el && ["risky", "not_recommended"].includes(el.status)) {
+      const reason = el.reason_en ? ` — ${el.reason_en}` : "";
+      out.push(t("w_eligibility", { crop: c, regime: t(pl.inputs.irrigated ? "irrigated_short" : "rainfed_short"), status: `${t(`el_${el.status}`)}${reason}` }));
+    }
+    const mg = pl.management || {};
+    if (mg.sowing_delay?.days_after_window > 0)
+      out.push(t("w_sowing_delay", { days: mg.sowing_delay.days_after_window, factor: mg.sowing_delay.factor }));
+    if (["below_optimum", "above_optimum"].includes(mg.seed?.status))
+      out.push(t("w_seed_rate", {
+        rate: mg.seed.rate_kg_ha, dir: t(mg.seed.status === "below_optimum" ? "a_seed_below" : "a_seed_above"),
+        optimum: Math.round(mg.seed.optimum_kg_ha), factor: mg.seed.factor,
+      }));
+    return out;
+  })();
   const today = new Date().toISOString().slice(0, 10);
   const hist = y.history;
   const dev = hist?.available && hist.median_t_ha ? Math.round((y.expected_t_ha / hist.median_t_ha - 1) * 100) : null;
@@ -56,7 +77,7 @@ export default function PlanTab({ data, farm, sat }) {
   return (
     <div className="stack" style={{ gap: 24 }}>
       <Note tone="" icon={FlaskConical}><b>{t("advisory_estimate")}</b> · {t("engine_line")} · {t("baseline")} {seasonLabel()}</Note>
-      {data.warnings.map((w, i) => <Note key={i} tone="">{w}</Note>)}
+      {warningNotes.map((w, i) => <Note key={i} tone="">{w}</Note>)}
 
       <div className="grid g4">
         <Kpi label={t("exp_yield")} icon={TrendingUp} value={num(y.expected_t_ha, 2)} unit={t("t_ha")}
@@ -66,7 +87,7 @@ export default function PlanTab({ data, farm, sat }) {
         <Kpi label={t("harvest_on")} icon={CalendarCheck} value={date(pl.season.harvest, { day: "numeric", month: "short" })} unit={new Date(pl.season.harvest).getFullYear()}
           sub={daysLeft > 0 ? `${daysLeft} ${t("days_remaining")}` : t("season_done")} />
         <Kpi label={t("water_need")} icon={Droplets} value={pl.irrigation.required ? num(pl.irrigation.mean_mm, 0) : t("none_label")} unit={pl.irrigation.required ? t("mm") : ""}
-          sub={<span>{pl.irrigation.required ? <><Ltr>{num(pl.irrigation.mean_mm * 10, 0)}</Ltr> m³/{t("ha")} · </> : null}{t("rain_credit")}: {num(avg.season_rain_mm, 0)} {t("mm")}</span>} />
+          sub={<span>{pl.irrigation.required ? <><Ltr>{num(pl.irrigation.mean_mm * 10, 0)}</Ltr> {t("m3")}/{t("ha")} · </> : null}{t("rain_credit")}: {num(avg.season_rain_mm, 0)} {t("mm")}</span>} />
       </div>
 
       {hist?.available && (
@@ -96,7 +117,7 @@ export default function PlanTab({ data, farm, sat }) {
             const [tone, I, tag] = ADV[a.code] || ["green", Leaf, "tag_info"];
             return <div key={i} className="adv"><div className={`ic ${tone}`}><I size={18} /></div>
               <div style={{ flex: 1 }}><div className="row between"><span className="lbl-sm">{t(tag)}</span><span className={`chip ${a.level === "critical" ? "dng" : a.level === "important" ? "est" : "exp"}`}>{t(`lvl_${a.level}`)}</span></div>
-                <div style={{ marginTop: 4 }}>{adviceText(t, date, a)}</div></div></div>;
+                <div style={{ marginTop: 4 }}>{adviceText(t, date, a, lang)}</div></div></div>;
           })}</div>
         </Card>
         <Card title={t("canopy_title")} badge={<Integrity kind="exp">{t("optional")}</Integrity>}>
@@ -134,7 +155,7 @@ export default function PlanTab({ data, farm, sat }) {
       {expert && (
         <Accordion title={t("expert_title")} sub={t("expert_sub")} defaultOpen>
           <div className="cellx"><span className="lbl-sm">{t("weather_basis")}</span><b>{t("weather_openmeteo_archive")}</b><span>{pl.basis.n_analog_years} {t("analog_years")}{pl.basis.analog_range ? ` (${pl.basis.analog_range[0]}–${pl.basis.analog_range[1]})` : ""}</span></div>
-          <div className="cellx"><span className="lbl-sm">{t("engine")}</span><b>{t("engine_name")}</b><span className="mono">{pl.basis.model_version}</span><span>{pl.basis.interval_source ? `${t("interval_line")}: ${pl.basis.interval_kind}, ${t("coverage")} ${Math.round((pl.basis.interval_coverage || 0) * 100)}% (n=${pl.basis.interval_n})` : t("no_interval")}</span></div>
+          <div className="cellx"><span className="lbl-sm">{t("engine")}</span><b>{t("engine_name")}</b><span className="mono">{pl.basis.model_version}</span><span>{pl.basis.interval_source ? `${t("interval_line")}: ${t(`interval_${pl.basis.interval_kind}`)}, ${t("coverage")} ${Math.round((pl.basis.interval_coverage || 0) * 100)}% (n=${pl.basis.interval_n})` : t("no_interval")}</span></div>
           <div className="cellx"><span className="lbl-sm">{t("crop_params")} <span className="chip est">{t("draft")}</span></span>
             <span className="mono">Ky {pl.crop_params.ky} · Kc {pl.crop_params.kc.ini}/{pl.crop_params.kc.mid}/{pl.crop_params.kc.end}</span>
             <span className="mono">Tmax ≥ {pl.crop_params.heat_c}°C · Tmin ≤ {pl.crop_params.frost_c}°C</span><span className="mono">{Object.values(pl.crop_params.stage_days).join(" / ")} {t("days")}</span></div>

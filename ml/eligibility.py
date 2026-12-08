@@ -15,6 +15,7 @@ import yaml
 from .common import DATA, crops
 
 STATUS_AR = {"suitable": "مناسب", "risky": "ممكن بمخاطرة", "not_recommended": "غير موصى به", "unknown": "غير محدد"}
+STATUS_EN = {"suitable": "Suitable", "risky": "Possible with risk", "not_recommended": "Not recommended", "unknown": "Unknown"}
 ORDER = {"suitable": 0, "unknown": 1, "risky": 1, "not_recommended": 2}
 PRIOR_WEIGHT = {"suitable": 1.0, "unknown": 1.0, "risky": 0.6, "not_recommended": 0.2}
 
@@ -35,7 +36,8 @@ def zone_info(gov: str | None) -> dict | None:
     if not g:
         return None
     z = _zones()["zones"]
-    return {"primary": g["primary"], "primary_name_ar": z[g["primary"]]["name_ar"], "others": g.get("others", [])}
+    return {"primary": g["primary"], "primary_name_ar": z[g["primary"]]["name_ar"],
+            "primary_name_en": z[g["primary"]].get("name_en", str(z[g["primary"]]["name_ar"])), "others": g.get("others", [])}
 
 
 def evaluate(crop_key: str, gov: str | None, irrigated: bool) -> dict:
@@ -43,27 +45,39 @@ def evaluate(crop_key: str, gov: str | None, irrigated: bool) -> dict:
     zi = zone_info(gov)
     rules = _rules(crop_key)
     if zi is None or not rules:
-        return {"status": "unknown", "status_ar": STATUS_AR["unknown"], "reason_ar": "لا توجد قاعدة أهلية لهذه المحافظة/المحصول",
+        return {"status": "unknown", "status_ar": STATUS_AR["unknown"], "status_en": STATUS_EN["unknown"],
+                "reason_ar": "لا توجد قاعدة أهلية لهذه المحافظة/المحصول",
+                "reason_en": "No eligibility rule exists for this governorate/crop",
                 "zone": None, "basis": rules.get("basis")}
     rule = rules["irrigated" if irrigated else "rainfed"]
     good, marg = set(rule.get("suitable", [])), set(rule.get("marginal", []))
-    regime = "مروية" if irrigated else "بعلية"
+    regime_ar = "مروية" if irrigated else "بعلية"
+    regime_en = "irrigated" if irrigated else "rainfed"
     name = crops()[crop_key].key
     def level(zone):
         return 2 if zone in good else 1 if zone in marg else 0
     lp = level(zi["primary"])
     if lp == 2:
-        status, reason = "suitable", f"مناسب في {zi['primary_name_ar']} للأراضي ال{regime}"
+        status = "suitable"
+        reason = f"مناسب في {zi['primary_name_ar']} للأراضي ال{regime_ar}"
+        reason_en = f"Suitable in {zi['primary_name_en']} for {regime_en} land"
     elif lp == 1:
-        status, reason = "risky", f"هامشي في {zi['primary_name_ar']} للأراضي ال{regime}: مخاطرة أعلى وإنتاج أقل"
+        status = "risky"
+        reason = f"هامشي في {zi['primary_name_ar']} للأراضي ال{regime_ar}: مخاطرة أعلى وإنتاج أقل"
+        reason_en = f"Marginal in {zi['primary_name_en']} for {regime_en} land: higher risk and lower yield"
     elif any(level(z) >= 1 for z in zi["others"]):
         status = "risky"
-        reason = f"لا يناسب غالب أراضي المحافظة ({zi['primary_name_ar']}) ال{regime}، ويصلح فقط في أجزاء منها"
+        reason = f"لا يناسب غالب أراضي المحافظة ({zi['primary_name_ar']}) ال{regime_ar}، ويصلح فقط في أجزاء منها"
+        reason_en = (f"Does not suit most of the governorate ({zi['primary_name_en']}) under {regime_en} "
+                     "conditions; only parts of it are suitable")
     else:
         status = "not_recommended"
         reason = (f"{name} لا يُزرع بعلاً عادةً ويحتاج ريّاً" if not irrigated and not good and not marg
-                  else f"غير موصى به في {zi['primary_name_ar']} للأراضي ال{regime}")
-    return {"status": status, "status_ar": STATUS_AR[status], "reason_ar": reason, "zone": zi, "basis": rules.get("basis")}
+                  else f"غير موصى به في {zi['primary_name_ar']} للأراضي ال{regime_ar}")
+        reason_en = (f"{name.capitalize()} is not usually grown rainfed and needs irrigation" if not irrigated and not good and not marg
+                     else f"Not recommended in {zi['primary_name_en']} for {regime_en} land")
+    return {"status": status, "status_ar": STATUS_AR[status], "status_en": STATUS_EN[status],
+            "reason_ar": reason, "reason_en": reason_en, "zone": zi, "basis": rules.get("basis")}
 
 
 def best_status(crop_key: str, gov: str | None) -> str:

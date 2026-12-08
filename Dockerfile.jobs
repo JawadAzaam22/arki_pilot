@@ -24,6 +24,7 @@ COPY pipeline/ pipeline/
 COPY data_hub/ data_hub/
 COPY data/ data/
 COPY migrations/ migrations/
+COPY scripts/ scripts/
 COPY alembic.ini ./
 
 RUN mkdir -p /app/ml/artifacts /app/data/external /app/data/processed \
