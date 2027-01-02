@@ -1,6 +1,6 @@
 -r api.txt
 -r ml.txt
 -r geo.txt
-pytest>=8.0
+pytest>=9.2.0
 freezegun>=1.5
 ruff>=0.5
